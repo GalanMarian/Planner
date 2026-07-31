@@ -1,20 +1,9 @@
-<!--Creează un site HTML simplu cu html, js si css.-->
-
-<!--Să conțină un plan de citire personalizat a Bibliei - Doar noul testament pe 30 de zile.-->
-<!--Design placut. Site ul sa fie folosit de un grup de 3 prieteni, Marian, Demi si Bengi si fiecare sa aiba sectiunea lui unde sa bifeze.-->
-
-<!--Fiecare zi să poată fi bifată.-->
-
-<!--Starea să fie salvată în localStorage.-->
-
-<!--Să existe progres în procente la fiecare.-->
-
 <!DOCTYPE html>
 <html lang="ro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plan Citire Biblie - Marian & Andreea</title>
+  <title>Plan Citire Biblie - Marian &amp; Andreea</title>
 
   <style>
     * {
@@ -38,7 +27,7 @@
 
     .hero {
       text-align: center;
-      padding: 60px 20px;
+      padding: 60px 20px 40px;
     }
 
     .hero h1 {
@@ -48,6 +37,31 @@
 
     .hero p {
       color: #666;
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: #eee;
+      color: #555;
+    }
+
+    .status.online {
+      background: #e7f8ec;
+      color: #1b7a3d;
+    }
+
+    .status.local {
+      background: #fff4dc;
+      color: #8a6100;
+    }
+
+    .status.error {
+      background: #ffe9e9;
+      color: #a12626;
     }
 
     .container {
@@ -205,12 +219,13 @@
 
 <section class="hero">
   <h1>📖 Plan Noul Testament</h1>
-  <p>Marian & Andreea • Citim impreuna si urmarim progresul separat</p>
+  <p>Marian &amp; Andreea • Citim impreuna si urmarim progresul separat</p>
+  <div class="status local" id="status">Se conecteaza...</div>
 </section>
 
 
 <div class="mobile-switch">
-  <button onclick="switchPerson()">
+  <button id="switchBtn">
     Schimbă cu <span id="nextUser">Andreea</span>
   </button>
 </div>
@@ -257,7 +272,7 @@
 
   </div>
 
-  <button class="reset" onclick="resetAll()">
+  <button class="reset" id="resetBtn">
     Reseteaza progresul
   </button>
 
@@ -267,7 +282,38 @@
   ✨ "Cuvantul Tau este o candela pentru picioarele mele si o lumina pe cararea mea."
 </footer>
 
-<script>
+<script type="module">
+  import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
+  import { getFirestore, doc, setDoc, onSnapshot }
+    from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+  /* ------------------------------------------------------------------
+     CONFIGURARE FIREBASE
+
+     Completeaza valorile de mai jos cu datele proiectului tau Firebase
+     (Firebase Console -> Project settings -> Your apps -> Web app -> Config).
+
+     Cat timp "projectId" e gol, site-ul functioneaza pe localStorage,
+     exact ca inainte.
+
+     Pasii compleți sunt in README.md.
+  ------------------------------------------------------------------ */
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBbtdHzSHbuHrDmRbFs5V22gwvDuGFjVvo",
+    authDomain: "planner-971c6.firebaseapp.com",
+    projectId: "planner-971c6",
+    storageBucket: "planner-971c6.firebasestorage.app",
+    messagingSenderId: "626955473061",
+    appId: "1:626955473061:web:96604b57bc7d046aea7d4c"
+  };
+
+  // Colectia si documentele unde se salveaza progresul in Firestore.
+  const COLLECTION = "planner";
+
+  const PEOPLE = ["marian", "andreea"];
+
   const plan = [
     ["1 Iulie 2026", "Romani 1 - Puterea Evangheliei și starea omenirii"],
     ["2 Iulie 2026", "Romani 2 - Judecata dreaptă a lui Dumnezeu"],
@@ -413,34 +459,93 @@
     ["19 Noiembrie 2026", "Apocalipsa 21 - Noul Ierusalim, cerul nou și pământul nou"],
     ["20 Noiembrie 2026", "Apocalipsa 22 - Râul vieții, venirea grabnică și încheierea"]]
 
+  /* ------------------------------------------------------------------
+     STARE
+     Cheile sunt "d<index>" (ex: d0, d1) pentru ca Firestore sa poata
+     face merge pe campuri individuale fara sa rescrie tot obiectul.
+  ------------------------------------------------------------------ */
+  const state = {
+    marian: {},
+    andreea: {}
+  };
+
+  const key = index => "d" + index;
+
+  /* ------------------------------------------------------------------
+     LOCALSTORAGE (cache offline + fallback daca Firebase nu e configurat)
+  ------------------------------------------------------------------ */
+  function loadLocal(person) {
+    try {
+      return JSON.parse(localStorage.getItem(person) || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  function saveLocal(person) {
+    try {
+      localStorage.setItem(person, JSON.stringify(state[person]));
+    } catch {
+      /* modul privat / storage plin - ignoram */
+    }
+  }
+
+  // Datele vechi erau salvate cu index numeric ("0", "1", ...).
+  // Le convertim la noul format "d0", "d1".
+  function normalize(data) {
+    const out = {};
+
+    Object.keys(data || {}).forEach(k => {
+      if (!data[k]) {
+        return;
+      }
+
+      out[/^\d+$/.test(k) ? "d" + k : k] = true;
+    });
+
+    return out;
+  }
+
+  PEOPLE.forEach(person => {
+    state[person] = normalize(loadLocal(person));
+  });
+
+  /* ------------------------------------------------------------------
+     UI
+  ------------------------------------------------------------------ */
+  const statusEl = document.getElementById("status");
+
+  function setStatus(text, type) {
+    statusEl.textContent = text;
+    statusEl.className = "status " + type;
+  }
+
   function render(person) {
     const container = document.getElementById(person + "Plan");
-
-    const saved = JSON.parse(
-        localStorage.getItem(person) || "{}"
-    );
 
     container.innerHTML = "";
 
     plan.forEach((item, index) => {
 
-      const checked = saved[index] || false;
+      const checked = !!state[person][key(index)];
 
       const row = document.createElement("label");
       row.className = "day " + (checked ? "done" : "");
 
-      row.innerHTML = `
-            <input
-              type="checkbox"
-              ${checked ? "checked" : ""}
-              data-person="${person}"
-              data-index="${index}"
-            >
-            <div>
-                <strong>${item[0]}</strong>
-                <div>${item[1]}</div>
-            </div>
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = checked;
+      box.dataset.person = person;
+      box.dataset.index = index;
+
+      const text = document.createElement("div");
+      text.innerHTML = `
+            <strong>${item[0]}</strong>
+            <div>${item[1]}</div>
         `;
+
+      row.appendChild(box);
+      row.appendChild(text);
 
       container.appendChild(row);
     });
@@ -448,73 +553,139 @@
     updateProgress(person);
   }
 
-  let currentUser = "marian";
-
-  function switchPerson(){
-
-    const marianCard = document.getElementById("card-marian");
-    const andreeaCard = document.getElementById("card-andreea");
-
-    if(currentUser === "marian"){
-
-      marianCard.classList.remove("active");
-      andreeaCard.classList.add("active");
-
-      currentUser = "andreea";
-
-      document.getElementById("nextUser").textContent = "Marian";
-
-    } else {
-
-      andreeaCard.classList.remove("active");
-      marianCard.classList.add("active");
-
-      currentUser = "marian";
-
-      document.getElementById("nextUser").textContent = "Andreea";
-    }
-  }
-
-  function initMobileView(){
-
-    if(window.innerWidth <= 900){
-
-      document
-      .getElementById("card-marian")
-      .classList.add("active");
-
-      document
-      .getElementById("card-andreea")
-      .classList.remove("active");
-    }
-  }
-
-  initMobileView();
-  window.addEventListener("resize", initMobileView);
-
   function updateProgress(person) {
 
-    const data = JSON.parse(
-        localStorage.getItem(person) || "{}"
-    );
-
-    const completed = Object.values(data)
-    .filter(Boolean)
-        .length;
+    const completed = Object.values(state[person])
+      .filter(Boolean)
+      .length;
 
     const percent = Math.round(
-        completed / plan.length * 100
+      completed / plan.length * 100
     );
 
     document.getElementById(
-        person + "Percent"
+      person + "Percent"
     ).textContent = percent + "%";
 
     document.getElementById(
-        person + "Bar"
+      person + "Bar"
     ).style.width = percent + "%";
   }
 
+  let currentUser = "marian";
+
+  function showPerson(person) {
+
+    PEOPLE.forEach(p => {
+      document
+        .getElementById("card-" + p)
+        .classList.toggle("active", p === person);
+    });
+
+    currentUser = person;
+
+    document.getElementById("nextUser").textContent =
+      person === "marian" ? "Andreea" : "Marian";
+  }
+
+  document
+    .getElementById("switchBtn")
+    .addEventListener("click", () => {
+      showPerson(currentUser === "marian" ? "andreea" : "marian");
+    });
+
+  showPerson("marian");
+
+  /* ------------------------------------------------------------------
+     FIRESTORE
+  ------------------------------------------------------------------ */
+  let db = null;
+
+  const docRef = person => doc(db, COLLECTION, person);
+
+  async function connect() {
+
+    if (!FIREBASE_CONFIG.projectId) {
+      setStatus("Salvare locala (Firebase neconfigurat)", "local");
+      return;
+    }
+
+    try {
+      const app = initializeApp(FIREBASE_CONFIG);
+      db = getFirestore(app);
+    } catch (err) {
+      console.error(err);
+      setStatus("Eroare Firebase - salvare locala", "error");
+      db = null;
+      return;
+    }
+
+    setStatus("Se sincronizeaza...", "local");
+
+    PEOPLE.forEach(person => {
+
+      let firstSnapshot = true;
+
+      onSnapshot(
+        docRef(person),
+
+        async snap => {
+          const remote = normalize(snap.data()?.days);
+
+          // La prima incarcare, daca in cloud nu e nimic dar local exista
+          // bifari vechi, le urcam ca sa nu se piarda progresul.
+          if (firstSnapshot) {
+            firstSnapshot = false;
+
+            const localCount = Object.keys(state[person]).length;
+
+            if (localCount > 0 && Object.keys(remote).length === 0) {
+              await push(person, state[person]);
+              setStatus("Sincronizat online", "online");
+              return;
+            }
+          }
+
+          state[person] = remote;
+          saveLocal(person);
+          render(person);
+
+          setStatus("Sincronizat online", "online");
+        },
+
+        err => {
+          console.error(err);
+          setStatus("Offline - salvat local", "error");
+        }
+      );
+    });
+  }
+
+  async function push(person, days, replace = false) {
+
+    if (!db) {
+      return;
+    }
+
+    const payload = { days, updatedAt: Date.now() };
+
+    try {
+      if (replace) {
+        await setDoc(docRef(person), payload);
+      } else {
+        await setDoc(docRef(person), payload, { merge: true });
+      }
+
+      setStatus("Sincronizat online", "online");
+    } catch (err) {
+      console.error(err);
+      setStatus("Offline - salvat local", "error");
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     EVENIMENTE
+  ------------------------------------------------------------------ */
   document.addEventListener("change", e => {
 
     if (e.target.type !== "checkbox") {
@@ -523,39 +694,47 @@
 
     const person = e.target.dataset.person;
     const index = e.target.dataset.index;
+    const checked = e.target.checked;
 
-    const data = JSON.parse(
-        localStorage.getItem(person) || "{}"
-    );
-
-    data[index] = e.target.checked;
-
-    localStorage.setItem(
-        person,
-        JSON.stringify(data)
-    );
-
-    e.target.closest(".day")
-    .classList.toggle("done", e.target.checked);
-
-    updateProgress(person);
-  });
-
-  function resetAll() {
-
-    if (!confirm("Resetare progres pentru Marian si Andreea?")) {
-      return;
+    if (checked) {
+      state[person][key(index)] = true;
+    } else {
+      delete state[person][key(index)];
     }
 
-    localStorage.removeItem("marian");
-    localStorage.removeItem("andreea");
+    saveLocal(person);
 
-    render("marian");
-    render("andreea");
-  }
+    e.target.closest(".day")
+      .classList.toggle("done", checked);
 
-  render("marian");
-  render("andreea");
+    updateProgress(person);
+
+    // In Firestore stergem campul punand false (merge nu poate sterge chei),
+    // iar la citire "normalize" ignora valorile false.
+    push(person, { [key(index)]: checked ? true : false });
+  });
+
+  document
+    .getElementById("resetBtn")
+    .addEventListener("click", async () => {
+
+      if (!confirm("Resetare progres pentru Marian si Andreea?")) {
+        return;
+      }
+
+      for (const person of PEOPLE) {
+        state[person] = {};
+        saveLocal(person);
+        render(person);
+        await push(person, {}, true);
+      }
+    });
+
+  /* ------------------------------------------------------------------
+     PORNIRE
+  ------------------------------------------------------------------ */
+  PEOPLE.forEach(render);
+  connect();
 </script>
 
 </body>
