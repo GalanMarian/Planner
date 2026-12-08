@@ -254,3 +254,44 @@ export const NT_RAW = [
 
 // Cheia publică pentru notificări (cea privată stă doar în GitHub Secrets).
 export const VAPID_PUBLIC_KEY = "BM1lzJJPlNZ5hASZh7_fQxea0LoMPt5X2B58NGKd0ZCk3xYRoWbW_EjDwsDW2lviuV-4Y1AapgNhA8G4VnUwkRY";
+
+/* ------------------------------------------------------------------
+   ANIVERSĂRI
+   ev = { t: titlu, d: "YYYYMMDD" (data originală), r: "yearly" | "monthly" | "once" }
+   Întoarce următoarea dată (>= azi), câte zile mai sunt și a câta oară e
+   (ani pentru anual, luni pentru lunar).
+------------------------------------------------------------------ */
+const pad2 = n => String(n).padStart(2, "0");
+
+export function nextOccurrence(ev, todayKey) {
+  const y = +todayKey.slice(0, 4), m = +todayKey.slice(4, 6), d = +todayKey.slice(6, 8);
+  const oy = +ev.d.slice(0, 4), om = +ev.d.slice(4, 6), od = +ev.d.slice(6, 8);
+  const T = Date.UTC(y, m - 1, d);
+  // 31 într-o lună scurtă (sau 29 feb) cade pe ultima zi a lunii
+  const at = (Y, M, D) => Date.UTC(Y, M - 1, Math.min(D, new Date(Date.UTC(Y, M, 0)).getUTCDate()));
+  let t, n;
+  if (ev.r === "yearly") {
+    t = at(y, om, od); n = y - oy;
+    if (t < T) { t = at(y + 1, om, od); n++; }
+  } else if (ev.r === "monthly") {
+    t = at(y, m, od); n = (y - oy) * 12 + (m - om);
+    if (t < T) { const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1; t = at(ny, nm, od); n++; }
+  } else {
+    t = Date.UTC(oy, om - 1, od); n = 0;
+  }
+  const x = new Date(t);
+  return {
+    days: Math.round((t - T) / 864e5),
+    n,
+    key: `${x.getUTCFullYear()}${pad2(x.getUTCMonth() + 1)}${pad2(x.getUTCDate())}`
+  };
+}
+
+/** „1 an”, „3 ani”, „10 luni”, „1 an și 2 luni” - sau "" când nu are sens. */
+export function occurrenceLabel(ev, n) {
+  if (n <= 0 || ev.r === "once") return "";
+  if (ev.r === "yearly") return n === 1 ? "1 an" : `${n} ani`;
+  const ani = Math.floor(n / 12), luni = n % 12;
+  const a = ani === 1 ? "1 an" : `${ani} ani`, l = luni === 1 ? "1 lună" : `${luni} luni`;
+  return ani && luni ? `${a} și ${l}` : ani ? a : l;
+}

@@ -26,6 +26,11 @@ la amintiri). Sunt comune și stau în `planner/marian`, câmpul `shared`
 (`shared.dates`, `shared.ideas`), ca să nu fie nevoie de reguli Firestore noi.
 Lista nu e în cod, doar în baza de date.
 
+**Aniversări** (tabul al treilea): `shared.events`, fiecare cu `t`, `d` și
+`r` = `yearly` / `monthly` / `once`. Arată câte zile mai sunt și a câta oară e
+(ani sau luni). Notificarea de dimineață anunță aniversările de azi și de
+mâine, iar cea de seară pe cele de mâine.
+
 ## Notificări (8:00 și 21:00)
 
 - **8:00** - ce ai de citit azi, dacă e biserică, dacă e zi de vioară (Andreea).

@@ -581,6 +581,35 @@
     .empty { color: var(--muted); text-align: center; padding: 20px; }
 
     .ideas { display: grid; gap: 8px; }
+    .addform select, .dedit select {
+      font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+      border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 10px; width: 100%; min-width: 0;
+    }
+    .fhint { margin: -2px 0 0; font-size: 12px; color: var(--muted); }
+    .evnext { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; padding: 18px; }
+    .evbig {
+      width: 84px; height: 84px; flex: none; border-radius: 22px; background: var(--accent); color: #fff;
+      display: grid; place-items: center; align-content: center; line-height: 1;
+    }
+    .evbig b { font-family: Fraunces, serif; font-size: 34px; }
+    .evbig span { font-size: 12px; font-weight: 700; margin-top: 2px; }
+    .evnext h3 { font-size: 22px; margin: 2px 0; }
+    .evnext p { margin: 0; color: var(--muted); font-size: 14px; }
+    .evlist { display: grid; gap: 6px; }
+    .evrow {
+      display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px 10px 10px;
+    }
+    .evdays {
+      width: 64px; flex: none; text-align: center; border-radius: 12px; padding: 8px 4px;
+      background: var(--bg2); font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.1;
+    }
+    .evdays b { display: block; font-family: Fraunces, serif; font-size: 20px; color: var(--text); }
+    .evrow.soon .evdays { background: var(--accent-soft); color: var(--accent); }
+    .evrow.soon .evdays b { color: var(--accent); }
+    .evrow.past { opacity: .55; }
+    .evtext { display: grid; gap: 2px; }
+    .evtext small { color: var(--muted); font-size: 13px; }
     .idea {
       display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line);
       border-radius: 16px; padding: 10px 8px 10px 16px;
@@ -642,7 +671,7 @@
   import { getFirestore, doc, setDoc, onSnapshot, deleteField }
     from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-  import { FIREBASE_CONFIG, COLLECTION, PEOPLE, NAMES, START, DOMAINS, HABITS, BOOKS, GOSPEL, NT_RAW, VAPID_PUBLIC_KEY } from "./core.js";
+  import { FIREBASE_CONFIG, COLLECTION, PEOPLE, NAMES, START, DOMAINS, HABITS, BOOKS, GOSPEL, NT_RAW, VAPID_PUBLIC_KEY, nextOccurrence, occurrenceLabel } from "./core.js";
 
   const NT = NT_RAW.map(([, text]) => {
     const [ref, ...rest] = text.split(" - ");
@@ -1438,11 +1467,13 @@
 
     // date-uri
     const dl = sortedDates(), il = sortedIdeas();
-    if (dl.length || il.length) {
+    if (dl.length || il.length || Object.keys(shared.events).length) {
       const lastD = dl[0];
       html += `<a class="card datescard" href="#/date-uri">
         <div class="eyebrow">Date-uri</div>
         ${lastD ? `<div class="dc-row"><span>Ultimul</span><b>${esc(lastD.t)}</b><small>${fmtDay(fromKey(lastD.d))}</small></div>` : ""}
+        ${(() => { const e = sortedEvents().find(x => x.days >= 0);
+          return e ? `<div class="dc-row"><span>${e.days === 0 ? "Azi" : e.days === 1 ? "Mâine" : `${e.days} zile`}</span><b>${esc(e.t)}</b><small>${fmtDay(fromKey(e.key))}${occurrenceLabel(e, e.n) ? ` · ${occurrenceLabel(e, e.n)}` : ""}</small></div>` : ""; })()}
         ${il.length ? `<div class="dc-row"><span>Idee</span><b>${esc(il[0].t)}</b><small>${il.length} în listă</small></div>` : ""}
         <span class="go2">${dl.length} date-uri ›</span>
       </a>`;
@@ -1527,17 +1558,18 @@
      DATE-URI (comune; stau în planner/marian, câmpul "shared",
      ca să nu fie nevoie de reguli Firestore noi)
   ================================================================== */
-  const shared = { dates: {}, ideas: {} };
+  const shared = { dates: {}, ideas: {}, events: {} };
   const SHARED_DOC = "marian";
   try {
     const c = JSON.parse(localStorage.getItem("planner2_shared") || "{}");
-    shared.dates = c.dates || {}; shared.ideas = c.ideas || {};
+    shared.dates = c.dates || {}; shared.ideas = c.ideas || {}; shared.events = c.events || {};
   } catch { /* */ }
 
   function setShared(data) {
     const pick = m => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v && v.t));
     shared.dates = pick(data?.dates);
     shared.ideas = pick(data?.ideas);
+    shared.events = pick(data?.events);
     try { localStorage.setItem("planner2_shared", JSON.stringify(shared)); } catch { /* */ }
   }
 
@@ -1565,6 +1597,64 @@
   const sortedIdeas = () => Object.entries(shared.ideas).map(([id, v]) => ({ id, ...v }))
     .sort((a, b) => (a.o ?? 0) - (b.o ?? 0) || a.id.localeCompare(b.id));
 
+  const REPEAT = { yearly: "în fiecare an", monthly: "în fiecare lună", once: "o singură dată" };
+
+  function sortedEvents() {
+    const k = dk(today());
+    return Object.entries(shared.events)
+      .map(([id, v]) => ({ id, ...v, ...nextOccurrence(v, k) }))
+      .sort((a, b) => (a.days < 0) - (b.days < 0) || (a.days < 0 ? b.days - a.days : a.days - b.days));
+  }
+  const inDays = n => n === 0 ? "azi" : n === 1 ? "mâine" : `în ${n} zile`;
+
+  function eventsTab() {
+    const evs = sortedEvents();
+    const upcoming = evs.filter(e => e.days >= 0);
+    const past = evs.filter(e => e.days < 0);
+    const next = upcoming[0];
+    let html = "";
+    if (next) {
+      const lbl = occurrenceLabel(next, next.n);
+      html += `<section class="card evnext">
+        <div class="evbig"><b>${next.days === 0 ? "Azi" : next.days}</b>${next.days === 0 ? "" : `<span>${next.days === 1 ? "zi" : "zile"}</span>`}</div>
+        <div><div class="eyebrow">Urmează</div><h3>${esc(next.t)}</h3>
+          <p>${fmtDay(fromKey(next.key))} ${fromKey(next.key).getFullYear()}${lbl ? ` · ${lbl}` : ""}</p></div>
+      </section>`;
+    }
+    html += `
+      <form class="card addform" data-form="add-event">
+        <label class="fl">Ce sărbătoriți<input name="t" required maxlength="80" placeholder="ex. ziua Andreei" autocomplete="off"></label>
+        <div class="frow">
+          <label class="fl">Data<input name="d" type="date" required></label>
+          <label class="fl">Se repetă<select name="r">
+            <option value="yearly">în fiecare an</option><option value="monthly">în fiecare lună</option><option value="once">o singură dată</option>
+          </select></label>
+        </div>
+        <p class="fhint">La zile de naștere pune anul nașterii, ca să apară vârsta.</p>
+        <button class="primary" type="submit">Adaugă</button>
+      </form>`;
+    const row = e => {
+      if (ui.editEvent === e.id) return `<form class="card dedit" data-form="edit-event" data-id="${e.id}">
+        <input name="t" required maxlength="80" value="${esc(e.t)}">
+        <div class="frow"><input name="d" type="date" required value="${keyToIso(e.d)}">
+          <select name="r">${Object.entries(REPEAT).map(([v, l]) => `<option value="${v}" ${v === e.r ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div class="frow end"><button type="button" class="ghost" data-act="ecancel">Renunță</button>
+          <button type="button" class="ghost danger" data-act="edelete" data-id="${e.id}">Șterge</button>
+          <button class="primary" type="submit">Salvează</button></div>
+      </form>`;
+      const lbl = occurrenceLabel(e, e.n);
+      const soon = e.days >= 0 && e.days <= 7;
+      return `<button class="evrow ${soon ? "soon" : ""} ${e.days < 0 ? "past" : ""}" data-act="eedit" data-id="${e.id}">
+        <span class="evdays">${e.days < 0 ? "a fost" : e.days === 0 ? "azi" : e.days === 1 ? "mâine" : `<b>${e.days}</b> zile`}</span>
+        <span class="evtext"><b>${esc(e.t)}</b><small>${fmtDay(fromKey(e.key))}${lbl ? ` · ${lbl}` : ""} · ${REPEAT[e.r] || ""}</small></span>
+      </button>`;
+    };
+    html += `<div class="evlist">${upcoming.map(row).join("")}</div>`;
+    if (!evs.length) html += `<p class="empty">Nicio aniversare încă.</p>`;
+    if (past.length) html += `<h3 class="month">Trecute<span>${past.length}</span></h3><div class="evlist">${past.map(row).join("")}</div>`;
+    return html;
+  }
+
   function datesView() {
     const list = sortedDates();
     const ideas = sortedIdeas();
@@ -1580,16 +1670,20 @@
         ${first ? `<div class="dstats">
           <div><b>${list.length}</b><span>date-uri</span></div>
           <div><b>${diffDays(first, t)}</b><span>zile de la primul</span></div>
-          <div><b>${ideas.length}</b><span>idei</span></div>
+          ${sortedEvents().filter(e => e.days >= 0)[0] ? (() => { const e = sortedEvents().filter(x => x.days >= 0)[0];
+            return `<div><b>${e.days}</b><span>${e.days === 1 ? "zi" : "zile"} până la ${esc(e.t)}</span></div>`; })()
+            : `<div><b>${ideas.length}</b><span>idei</span></div>`}
         </div>` : ""}
       </section>
 
-      <nav class="tabs two" role="tablist">
-        <button role="tab" class="${sub === "amintiri" ? "on" : ""}" aria-selected="${sub === "amintiri"}" data-act="dtab" data-tab="amintiri">Amintiri</button>
-        <button role="tab" class="${sub === "idei" ? "on" : ""}" aria-selected="${sub === "idei"}" data-act="dtab" data-tab="idei">Idei pentru date-uri</button>
+      <nav class="tabs" role="tablist">
+        ${[["amintiri", "Amintiri"], ["idei", "Idei"], ["aniversari", "Aniversări"]].map(([id, l]) =>
+          `<button role="tab" class="${sub === id ? "on" : ""}" aria-selected="${sub === id}" data-act="dtab" data-tab="${id}">${l}</button>`).join("")}
       </nav>`;
 
-    if (sub === "amintiri") {
+    if (sub === "aniversari") {
+      html += eventsTab();
+    } else if (sub === "amintiri") {
       html += `
         <form class="card addform" data-form="add-date">
           <label class="fl">Ce ați făcut?<input name="t" required maxlength="140" placeholder="ex. plimbare în Copou" autocomplete="off"></label>
@@ -1689,6 +1783,12 @@
       writeShared("dates", newId(), { d: isoToKey(f.d.value), t });
       writeShared("ideas", f.dataset.id, null);
       celebrate("Mutat la Amintiri");
+    } else if (f.dataset.form === "add-event") {
+      writeShared("events", newId(), { t, d: isoToKey(f.d.value), r: f.r.value });
+      celebrate("Aniversare adăugată");
+    } else if (f.dataset.form === "edit-event") {
+      ui.editEvent = null;
+      writeShared("events", f.dataset.id, { t, d: isoToKey(f.d.value), r: f.r.value });
     } else if (f.dataset.form === "add-idea") {
       writeShared("ideas", newId(), { t, o: Date.now() });
     }
@@ -1699,7 +1799,7 @@
   });
 
   function datesClick(act, b) {
-    if (act === "dtab") { ui.dtab = b.dataset.tab; ui.editDate = null; ui.doneIdea = null; render(); return true; }
+    if (act === "dtab") { ui.dtab = b.dataset.tab; ui.editDate = null; ui.doneIdea = null; ui.editEvent = null; render(); return true; }
     if (act === "dedit") { ui.editDate = b.dataset.id; render(); return true; }
     if (act === "dcancel") { ui.editDate = null; render(); return true; }
     if (act === "ddelete") {
@@ -1717,6 +1817,12 @@
       return true;
     }
     if (act === "icancel") { ui.doneIdea = null; render(); return true; }
+    if (act === "eedit") { ui.editEvent = b.dataset.id; render(); return true; }
+    if (act === "ecancel") { ui.editEvent = null; render(); return true; }
+    if (act === "edelete") {
+      if (confirm("Ștergi aniversarea?")) { ui.editEvent = null; writeShared("events", b.dataset.id, null); }
+      return true;
+    }
     return false;
   }
 
