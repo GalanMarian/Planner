@@ -18,6 +18,14 @@ trei taburi: **Ziua** (bifezi pe zile, cu bandă de calendar), **Săptămâna**
 | Alimentație | Fără cafeină (bifat seara), fără ciocolată | Andreea | zilnic |
 | Vioară | Repetat vioara (în alte zile se poate bifa ca bonus) | Andreea | joi-duminică |
 
+## Date-uri
+
+Pagina `#/date-uri`: amintirile (grupate pe luni, cu căutare, adăugare, editare
+la atingere) și lista de idei („Am făcut-o” mută ideea la amintiri cu data de
+azi). Sunt comune și stau în `planner/marian`, câmpul `shared`
+(`shared.dates`, `shared.ideas`), ca să nu fie nevoie de reguli Firestore noi.
+Lista nu e în cod, doar în baza de date.
+
 ## Notificări (8:00 și 21:00)
 
 - **8:00** - ce ai de citit azi, dacă e biserică, dacă e zi de vioară (Andreea).

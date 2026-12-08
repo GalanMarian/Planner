@@ -39,6 +39,7 @@
       --alim: #e0612f;       --alim-soft: #fde9e0;
       --miscare: #23955f;    --miscare-soft: #ddf4e8;
       --muzica: #b8365f;     --muzica-soft: #fbe4ec;
+      --dates: #c2414f;      --dates-soft: #fbe7e7;
 
       --accent: #1d1a16;
       --accent-soft: #efe8dc;
@@ -62,6 +63,7 @@
         --alim: #ff8a5b;     --alim-soft: #3e2318;
         --miscare: #4fd08f;  --miscare-soft: #16342a;
         --muzica: #ff7aa3;   --muzica-soft: #3f1c29;
+        --dates: #ff8a8a;    --dates-soft: #3d1d1f;
         --accent: #f3ede4;   --accent-soft: #2a2620;
       }
     }
@@ -79,6 +81,7 @@
 
     body.v-marian  { --accent: var(--marian);  --accent-soft: var(--marian-soft); }
     body.v-andreea { --accent: var(--andreea); --accent-soft: var(--andreea-soft); }
+    body.v-date    { --accent: var(--dates);   --accent-soft: var(--dates-soft); }
 
     h1, h2, h3, .serif { font-family: Fraunces, Georgia, serif; font-weight: 700; letter-spacing: -.01em; }
     h1, h2, h3 { margin: 0; }
@@ -529,6 +532,77 @@
     .promo > div { flex: 1; }
     .promo .todaybtn { background: var(--accent); color: #fff; }
 
+    /* ---------------- date-uri ---------------- */
+    [hidden] { display: none !important; }
+    .dhead { margin: 22px 2px 16px; }
+    .dhead h1 { font-size: clamp(34px, 7vw, 48px); line-height: 1.05; margin-top: 4px; }
+    .dstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+    .dstats div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+    .dstats b { display: block; font-family: Fraunces, serif; font-size: 26px; line-height: 1.1; color: var(--accent); }
+    .dstats span { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .tabs.two { grid-template-columns: 1fr 1fr; }
+
+    .addform { padding: 16px; display: grid; gap: 10px; margin-bottom: 14px; }
+    .fl { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); flex: 1; }
+    .addform input, .dedit input, .search input {
+      font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+      border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 12px; width: 100%; min-width: 0;
+    }
+    .addform input:focus, .dedit input:focus, .search input:focus { outline: none; border-color: var(--accent); }
+    .frow { display: flex; gap: 10px; align-items: flex-end; }
+    .frow.end { justify-content: space-between; }
+    .primary {
+      border: none; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px;
+      padding: 12px 18px; border-radius: 12px; white-space: nowrap;
+    }
+    .ghost.danger { color: var(--alim); border-color: color-mix(in srgb, var(--alim) 40%, var(--line)); }
+    .search { margin: 4px 0 6px; }
+
+    .month {
+      font-family: Fraunces, serif; font-size: 20px; text-transform: capitalize;
+      display: flex; align-items: baseline; gap: 8px; margin: 22px 4px 8px;
+    }
+    .month span { font-family: Inter, sans-serif; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .drow {
+      display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 10px 14px 10px 10px; margin-bottom: 6px; transition: border-color .15s;
+    }
+    .drow:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+    .dday {
+      width: 46px; height: 46px; flex: none; border-radius: 12px; background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; line-height: 1; padding: 5px 0;
+    }
+    .dday b { font-family: Fraunces, serif; font-size: 19px; }
+    .dday small { font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .dtext { flex: 1; font-weight: 600; font-size: 15px; }
+    .dnum { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .dedit { padding: 14px; display: grid; gap: 10px; margin-bottom: 6px; border-color: var(--accent); }
+    .empty { color: var(--muted); text-align: center; padding: 20px; }
+
+    .ideas { display: grid; gap: 8px; }
+    .idea {
+      display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 10px 8px 10px 16px;
+    }
+    .itext { flex: 1; font-weight: 600; }
+    .done-btn {
+      border: 1.5px solid var(--accent); color: var(--accent); background: transparent; border-radius: 999px;
+      padding: 8px 12px; font-weight: 700; font-size: 13px; white-space: nowrap;
+    }
+    .done-btn:active { background: var(--accent); color: #fff; }
+
+    .datescard { display: grid; gap: 8px; margin-top: 16px; text-decoration: none; color: inherit; --accent: var(--dates); }
+    .dc-row { display: grid; grid-template-columns: 64px 1fr; column-gap: 10px; align-items: baseline; }
+    .dc-row span { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .dc-row small { grid-column: 2; color: var(--muted); font-size: 13px; }
+    .go2 { color: var(--dates); font-weight: 700; font-size: 14px; }
+
+    @media (max-width: 760px) {
+      .nav a { font-size: 13px; padding: 11px 4px; }
+      .nav a .dot { display: none; }
+    }
+
     /* ---------------- toast ---------------- */
     #toast {
       position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 50;
@@ -554,6 +628,7 @@
     <a href="#/" data-v="home">Acasă</a>
     <a href="#/marian" data-v="marian"><span class="dot" style="background:var(--marian)"></span>Marian</a>
     <a href="#/andreea" data-v="andreea"><span class="dot" style="background:var(--andreea)"></span>Andreea</a>
+    <a href="#/date-uri" data-v="date">Date-uri</a>
   </nav>
   <span class="status" id="status"><span class="txt">Se conectează…</span></span>
 </header>
@@ -677,6 +752,7 @@
     PEOPLE.forEach(p => {
       onSnapshot(docRef(p), snap => {
         state[p] = fromData(snap.data());
+        if (p === SHARED_DOC) setShared(snap.data()?.shared);
         saveLocal(p);
         render();
         setStatus("Sincronizat", "online");
@@ -1360,6 +1436,18 @@
     });
     html += `</div>`;
 
+    // date-uri
+    const dl = sortedDates(), il = sortedIdeas();
+    if (dl.length || il.length) {
+      const lastD = dl[0];
+      html += `<a class="card datescard" href="#/date-uri">
+        <div class="eyebrow">Date-uri</div>
+        ${lastD ? `<div class="dc-row"><span>Ultimul</span><b>${esc(lastD.t)}</b><small>${fmtDay(fromKey(lastD.d))}</small></div>` : ""}
+        ${il.length ? `<div class="dc-row"><span>Idee</span><b>${esc(il[0].t)}</b><small>${il.length} în listă</small></div>` : ""}
+        <span class="go2">${dl.length} date-uri ›</span>
+      </a>`;
+    }
+
     // biserica
     const mon = addDays(mondayOf(t), ui.week.home * 7);
     const services = [];
@@ -1435,12 +1523,197 @@
     return html;
   }
 
+  /* ==================================================================
+     DATE-URI (comune; stau în planner/marian, câmpul "shared",
+     ca să nu fie nevoie de reguli Firestore noi)
+  ================================================================== */
+  const shared = { dates: {}, ideas: {} };
+  const SHARED_DOC = "marian";
+  try {
+    const c = JSON.parse(localStorage.getItem("planner2_shared") || "{}");
+    shared.dates = c.dates || {}; shared.ideas = c.ideas || {};
+  } catch { /* */ }
+
+  function setShared(data) {
+    const pick = m => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v && v.t));
+    shared.dates = pick(data?.dates);
+    shared.ideas = pick(data?.ideas);
+    try { localStorage.setItem("planner2_shared", JSON.stringify(shared)); } catch { /* */ }
+  }
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const newId = () => "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const isoToKey = s => s.replace(/-/g, "");
+  const keyToIso = k => `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)}`;
+
+  function writeShared(kind, id, val) {
+    if (val) shared[kind][id] = val; else delete shared[kind][id];
+    try { localStorage.setItem("planner2_shared", JSON.stringify(shared)); } catch { /* */ }
+    render();
+    if (db) setDoc(docRef(SHARED_DOC), { shared: { [kind]: { [id]: val || deleteField() } } }, { merge: true })
+      .then(() => setStatus("Sincronizat", "online"))
+      .catch(err => { console.error(err); setStatus("Offline - salvat local", "error"); });
+  }
+
+  function sortedDates() {
+    return Object.entries(shared.dates)
+      .map(([id, v]) => ({ id, ...v }))
+      .sort((a, b) => a.d.localeCompare(b.d) || a.id.localeCompare(b.id))
+      .map((x, i) => ({ ...x, n: i + 1 }))
+      .reverse();
+  }
+  const sortedIdeas = () => Object.entries(shared.ideas).map(([id, v]) => ({ id, ...v }))
+    .sort((a, b) => (a.o ?? 0) - (b.o ?? 0) || a.id.localeCompare(b.id));
+
+  function datesView() {
+    const list = sortedDates();
+    const ideas = sortedIdeas();
+    const t = today();
+    const first = list.length ? fromKey(list[list.length - 1].d) : null;
+    const last = list[0];
+    const sub = ui.dtab || "amintiri";
+
+    let html = `
+      <section class="dhead">
+        <div class="eyebrow">Marian &amp; Andreea</div>
+        <h1>Date-uri</h1>
+        ${first ? `<div class="dstats">
+          <div><b>${list.length}</b><span>date-uri</span></div>
+          <div><b>${diffDays(first, t)}</b><span>zile de la primul</span></div>
+          <div><b>${ideas.length}</b><span>idei</span></div>
+        </div>` : ""}
+      </section>
+
+      <nav class="tabs two" role="tablist">
+        <button role="tab" class="${sub === "amintiri" ? "on" : ""}" aria-selected="${sub === "amintiri"}" data-act="dtab" data-tab="amintiri">Amintiri</button>
+        <button role="tab" class="${sub === "idei" ? "on" : ""}" aria-selected="${sub === "idei"}" data-act="dtab" data-tab="idei">Idei pentru date-uri</button>
+      </nav>`;
+
+    if (sub === "amintiri") {
+      html += `
+        <form class="card addform" data-form="add-date">
+          <label class="fl">Ce ați făcut?<input name="t" required maxlength="140" placeholder="ex. plimbare în Copou" autocomplete="off"></label>
+          <div class="frow">
+            <label class="fl">Când<input name="d" type="date" required value="${keyToIso(dk(t))}" max="${keyToIso(dk(t))}"></label>
+            <button class="primary" type="submit">Adaugă</button>
+          </div>
+        </form>
+        <div class="search"><input type="search" id="dq" placeholder="Caută în ${list.length} date-uri" value="${esc(ui.dq || "")}" autocomplete="off"></div>
+        <div id="dlist">`;
+      let month = "";
+      list.forEach(x => {
+        const d = fromKey(x.d);
+        const m = `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+        if (m !== month) {
+          month = m;
+          const cnt = list.filter(y => y.d.slice(0, 6) === x.d.slice(0, 6)).length;
+          html += `<h3 class="month" data-m="${x.d.slice(0, 6)}">${m}<span>${cnt}</span></h3>`;
+        }
+        if (ui.editDate === x.id) {
+          html += `<form class="card dedit" data-form="edit-date" data-id="${x.id}" data-m="${x.d.slice(0, 6)}">
+            <input name="t" required maxlength="140" value="${esc(x.t)}">
+            <div class="frow"><input name="d" type="date" required value="${keyToIso(x.d)}">
+              <button class="primary" type="submit">Salvează</button></div>
+            <div class="frow end"><button type="button" class="ghost" data-act="dcancel">Renunță</button>
+              <button type="button" class="ghost danger" data-act="ddelete" data-id="${x.id}">Șterge</button></div>
+          </form>`;
+          return;
+        }
+        html += `<button class="drow" data-act="dedit" data-id="${x.id}" data-m="${x.d.slice(0, 6)}" data-s="${esc((x.t + " " + fmtDay(d)).toLowerCase())}">
+          <span class="dday"><b>${d.getDate()}</b><small>${WDS[d.getDay()]}</small></span>
+          <span class="dtext">${esc(x.t)}</span>
+          <span class="dnum">#${x.n}</span>
+        </button>`;
+      });
+      if (!list.length) html += `<p class="empty">Niciun date încă. Adaugă primul mai sus.</p>`;
+      html += `<p class="empty" id="dnone" hidden>Nimic găsit.</p></div>`;
+    } else {
+      html += `
+        <form class="card addform" data-form="add-idea">
+          <label class="fl">Idee nouă<input name="t" required maxlength="140" placeholder="ex. picnic la Ciric" autocomplete="off"></label>
+          <button class="primary" type="submit">Adaugă</button>
+        </form>
+        <p class="tabhint">Când o faceți, apasă „Am făcut-o” și se mută la Amintiri, cu data de azi.</p>
+        <div class="ideas">`;
+      ideas.forEach(x => {
+        html += `<div class="idea">
+          <span class="itext">${esc(x.t)}</span>
+          <button class="done-btn" data-act="idone" data-id="${x.id}">Am făcut-o</button>
+          <button class="x" data-act="idelete" data-id="${x.id}" aria-label="Șterge ideea">×</button>
+        </div>`;
+      });
+      if (!ideas.length) html += `<p class="empty">Nicio idee salvată.</p>`;
+      html += `</div>`;
+    }
+    return html;
+  }
+
+  function filterDates() {
+    const q = (ui.dq || "").trim().toLowerCase();
+    const rows = [...document.querySelectorAll("#dlist .drow")];
+    const seen = new Set();
+    rows.forEach(r => {
+      const ok = !q || r.dataset.s.includes(q);
+      r.hidden = !ok;
+      if (ok) seen.add(r.dataset.m);
+    });
+    document.querySelectorAll("#dlist .month").forEach(h => { h.hidden = !seen.has(h.dataset.m); });
+    const none = document.getElementById("dnone");
+    if (none) none.hidden = !(q && !seen.size);
+  }
+
+  app.addEventListener("submit", e => {
+    const f = e.target.closest("form[data-form]");
+    if (!f) return;
+    e.preventDefault();
+    const t = f.t.value.trim();
+    if (!t) return;
+    if (f.dataset.form === "add-date") {
+      writeShared("dates", newId(), { d: isoToKey(f.d.value), t });
+      celebrate("Date adăugat");
+    } else if (f.dataset.form === "edit-date") {
+      ui.editDate = null;
+      writeShared("dates", f.dataset.id, { d: isoToKey(f.d.value), t });
+    } else if (f.dataset.form === "add-idea") {
+      writeShared("ideas", newId(), { t, o: Date.now() });
+    }
+  });
+
+  app.addEventListener("input", e => {
+    if (e.target.id === "dq") { ui.dq = e.target.value; filterDates(); }
+  });
+
+  function datesClick(act, b) {
+    if (act === "dtab") { ui.dtab = b.dataset.tab; ui.editDate = null; render(); return true; }
+    if (act === "dedit") { ui.editDate = b.dataset.id; render(); return true; }
+    if (act === "dcancel") { ui.editDate = null; render(); return true; }
+    if (act === "ddelete") {
+      if (confirm("Ștergi acest date din listă?")) { ui.editDate = null; writeShared("dates", b.dataset.id, null); }
+      return true;
+    }
+    if (act === "idelete") {
+      if (confirm("Ștergi ideea?")) writeShared("ideas", b.dataset.id, null);
+      return true;
+    }
+    if (act === "idone") {
+      const idea = shared.ideas[b.dataset.id];
+      if (idea) {
+        writeShared("dates", newId(), { d: dk(today()), t: idea.t });
+        writeShared("ideas", b.dataset.id, null);
+        celebrate("Mutat la Amintiri");
+      }
+      return true;
+    }
+    return false;
+  }
+
   /* ---------------- randare + rutare ---------------- */
   function render() {
     const scroll = window.scrollY;
     document.body.className = "v-" + ui.view;
     document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === ui.view));
-    app.innerHTML = ui.view === "home" ? homeView() : personView(ui.view);
+    app.innerHTML = ui.view === "home" ? homeView() : ui.view === "date" ? datesView() : personView(ui.view);
+    if (ui.view === "date") filterDates();
     window.scrollTo(0, scroll);
   }
 
@@ -1456,7 +1729,7 @@
 
   function route() {
     const v = location.hash.replace(/^#\/?/, "");
-    const next = PEOPLE.includes(v) ? v : "home";
+    const next = PEOPLE.includes(v) ? v : v === "date-uri" ? "date" : "home";
     const changed = next !== ui.view;
     if (changed) ui.bell = false;
     ui.view = next;
@@ -1470,6 +1743,7 @@
     const b = e.target.closest("[data-act]");
     if (!b || b.disabled) return;
     const act = b.dataset.act;
+    if (datesClick(act, b)) return;
 
     if (act === "toggle") {
       toggleItem(b.dataset.p, b.dataset.id, b.dataset.k);
