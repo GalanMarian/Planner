@@ -1,13 +1,27 @@
 # Planner
 
-Plan de citire a Noului Testament pentru Marian & Andreea.
+Planner de disciplină pentru Marian & Andreea — fiecare cu pagina lui
+(`#/marian`, `#/andreea`), plus o pagină comună (`#/`).
 
-Progresul fiecăruia se salvează într-o bază de date online (**Firebase
-Firestore**), deci bifările se văd de pe orice telefon sau laptop și se
-sincronizează în timp real între dispozitive.
+**Ce urmărim**
 
-Dacă Firebase nu e configurat (sau conexiunea pică), site-ul cade automat pe
-`localStorage`, exact ca varianta veche — nu se pierde nimic.
+| Domeniu | Obicei | Cine | Când |
+|---|---|---|---|
+| 📖 Cuvântul | Evanghelii + Fapte, 1 capitol/zi (117 zile, din 8 dec 2026) | amândoi | zilnic |
+| 📖 Cuvântul | Restanțele din planul vechi (Noul Testament) | Marian | bonus |
+| ⛪ Biserică | Marți, joi, duminică dimineața, duminică seara | amândoi | — |
+| 🏃 Mișcare | 30 min mișcare / plimbare | amândoi | zilnic |
+| 🏃 Mișcare | Sală (obiectiv 3×/săptămână) | Marian | bonus |
+| 🥗 Alimentație | Fără fast food | amândoi | zilnic |
+| 🥗 Alimentație | Fără cafeină (bifat seara), fără ciocolată | Andreea | zilnic |
+| 🎻 Vioară | Repetat vioara | amândoi | joi–duminică |
+
+Obiceiurile se modifică din lista `HABITS` din [index.html](index.html)
+(`people`, `days`: 0 = duminică … 6 = sâmbătă, `optional`/`target`).
+
+Progresul se salvează în **Firebase Firestore** și se sincronizează în timp
+real între telefoane. Dacă Firebase pică, se salvează local (`localStorage`).
+Pentru teste fără să atingi datele reale, deschide pagina cu `?local` în URL.
 
 ---
 
@@ -86,15 +100,16 @@ servești site-ul (ex. `galanmarian.github.io`). `localhost` e deja permis.
 Colecția `planner`, câte un document per persoană:
 
 ```
-planner/marian   → { days: { d0: true, d3: true, ... }, updatedAt: 1753... }
-planner/andreea  → { days: { d0: true, ... },           updatedAt: 1753... }
+planner/marian = {
+  days: { d0: true, d110: "20261209", ... },  // planul vechi (Noul Testament)
+  ev:   { c0: "20261208", ... },              // Evanghelii + Fapte (valoarea = ziua citirii)
+  h:    { "20261208": { nofast: true, bis_ma: true } },  // obiceiuri pe zile
+  updatedAt: 1765...
+}
 ```
 
-`d0` = prima zi din plan, `d1` = a doua ș.a.m.d.
-
-Prima dată când deschizi site-ul după configurare, bifările existente din
-`localStorage` sunt urcate automat în Firestore, ca să nu se piardă progresul de
-până acum.
+Regulile Firestore nu trebuie schimbate: totul stă tot în documentele
+`planner/marian` și `planner/andreea`.
 
 ## Rulare locală
 

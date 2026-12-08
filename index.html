@@ -2,304 +2,417 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plan Citire Biblie - Marian &amp; Andreea</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3ec">
+  <title>Planner Marian &amp; Andreea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     :root {
-      --primary: #6d5dfc;
-      --secondary: #ec4899;
-      --bg: #f8f6f1;
+      --bg: #f7f3ec;
+      --bg2: #efe8dc;
       --card: #ffffff;
-      --text: #1f2937;
+      --text: #1d1a16;
+      --muted: #7a7166;
+      --line: #ebe4d8;
+      --shadow: 0 1px 2px rgba(40,30,20,.04), 0 12px 32px rgba(40,30,20,.07);
+
+      --marian: #4f46e5;
+      --marian-soft: #eceafe;
+      --andreea: #db2777;
+      --andreea-soft: #fde7f1;
+
+      /* domenii */
+      --credinta: #b7791f;   --credinta-soft: #fbf0da;
+      --biserica: #7c5cf0;   --biserica-soft: #efeafe;
+      --alim: #e0612f;       --alim-soft: #fde9e0;
+      --miscare: #23955f;    --miscare-soft: #ddf4e8;
+      --muzica: #b8365f;     --muzica-soft: #fbe4ec;
+
+      --accent: #1d1a16;
+      --accent-soft: #efe8dc;
+      --radius: 22px;
     }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14120f;
+        --bg2: #1c1915;
+        --card: #1f1c18;
+        --text: #f3ede4;
+        --muted: #a39a8d;
+        --line: #2e2a24;
+        --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
+
+        --marian: #8b84ff;   --marian-soft: #26244a;
+        --andreea: #ff6fae;  --andreea-soft: #47203a;
+        --credinta: #e3ac4f; --credinta-soft: #3a2c14;
+        --biserica: #a68dff; --biserica-soft: #2c2547;
+        --alim: #ff8a5b;     --alim-soft: #3e2318;
+        --miscare: #4fd08f;  --miscare-soft: #16342a;
+        --muzica: #ff7aa3;   --muzica-soft: #3f1c29;
+        --accent: #f3ede4;   --accent-soft: #2a2620;
+      }
+    }
+
+    html { -webkit-text-size-adjust: 100%; }
 
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #fff8ec, #f4f0ff);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
       color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(90px + env(safe-area-inset-bottom));
     }
 
-    .hero {
-      text-align: center;
-      padding: 60px 20px 40px;
-    }
+    body.v-marian  { --accent: var(--marian);  --accent-soft: var(--marian-soft); }
+    body.v-andreea { --accent: var(--andreea); --accent-soft: var(--andreea-soft); }
 
-    .hero h1 {
-      margin: 0;
-      font-size: 3rem;
-    }
+    h1, h2, h3, .serif { font-family: Fraunces, Georgia, serif; font-weight: 700; letter-spacing: -.01em; }
+    h1, h2, h3 { margin: 0; }
+    button { font: inherit; color: inherit; cursor: pointer; }
 
-    .hero p {
-      color: #666;
+    /* ---------------- top / nav ---------------- */
+    .top {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px max(16px, calc((100% - 1100px)/2));
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: saturate(1.4) blur(14px);
+      -webkit-backdrop-filter: saturate(1.4) blur(14px);
+      border-bottom: 1px solid var(--line);
     }
+    .brand { font-family: Fraunces, serif; font-weight: 700; font-size: 20px; }
+    .brand em { font-style: italic; color: var(--accent); transition: color .3s; }
+
+    .nav {
+      display: flex; gap: 4px; padding: 4px;
+      background: var(--bg2); border-radius: 999px;
+    }
+    .nav a {
+      text-decoration: none; color: var(--muted);
+      padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+      display: flex; align-items: center; gap: 6px; transition: .2s;
+    }
+    .nav a.on { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .nav a .dot { width: 8px; height: 8px; border-radius: 50%; }
 
     .status {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      background: #eee;
-      color: #555;
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: var(--bg2); color: var(--muted); white-space: nowrap;
+    }
+    .status::before { content: "●"; margin-right: 5px; }
+    .status.online { color: var(--miscare); }
+    .status.error { color: var(--alim); }
+
+    @media (max-width: 760px) {
+      /* backdrop-filter ar face ca nav-ul fix să rămână prins în header */
+      .top { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+      .section-title { flex-direction: column; gap: 2px; }
+      .top .nav {
+        position: fixed; left: 12px; right: 12px; top: auto;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        justify-content: space-around; padding: 6px;
+        background: var(--card); box-shadow: 0 10px 40px rgba(0,0,0,.18);
+        border: 1px solid var(--line);
+      }
+      .nav a { flex: 1; justify-content: center; padding: 11px 6px; font-size: 14px; }
+      .nav a.on { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
+      .status .txt { display: none; }
+      .status::before { margin: 0; }
     }
 
-    .status.online {
-      background: #e7f8ec;
-      color: #1b7a3d;
-    }
-
-    .status.local {
-      background: #fff4dc;
-      color: #8a6100;
-    }
-
-    .status.error {
-      background: #ffe9e9;
-      color: #a12626;
-    }
-
-    .container {
-      width: min(1200px, calc(100% - 30px));
-      margin: 0 auto 40px;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-    }
+    /* ---------------- layout ---------------- */
+    main { width: min(1100px, calc(100% - 32px)); margin: 0 auto; }
 
     .card {
-      background: var(--card);
-      border-radius: 24px;
-      padding: 24px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, .08);
+      background: var(--card); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 22px;
+      border: 1px solid var(--line);
+    }
+    .section-title {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin: 36px 4px 14px;
+    }
+    .section-title h2 { font-size: 24px; }
+    .section-title .hint { color: var(--muted); font-size: 14px; }
+
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 700; color: var(--muted); }
+
+    /* ---------------- hero ---------------- */
+    .hero {
+      margin-top: 22px; position: relative; overflow: hidden;
+      border-radius: 28px; padding: 30px;
+      background:
+        radial-gradient(circle at 92% 10%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 46%),
+        radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--credinta) 18%, transparent), transparent 50%),
+        var(--card);
+      border: 1px solid var(--line); box-shadow: var(--shadow);
+      display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+    }
+    .hero h1 { font-size: clamp(36px, 7vw, 56px); line-height: 1; margin: 6px 0 10px; }
+    .hero h1 i { color: var(--accent); }
+    .hero p { margin: 0; color: var(--muted); max-width: 46ch; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: var(--bg2);
+    }
+    .chip b { font-weight: 700; }
+
+    @media (max-width: 620px) {
+      .hero { grid-template-columns: 1fr; padding: 24px; }
+      .hero .ring-wrap { justify-self: start; order: -1; }
     }
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    /* ---------------- ring ---------------- */
+    .ring-wrap { position: relative; display: grid; place-items: center; }
+    .ring-wrap .lbl { position: absolute; text-align: center; line-height: 1.05; }
+    .ring-wrap .lbl b { display: block; font-family: Fraunces, serif; font-size: 26px; }
+    .ring-wrap .lbl small { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .ring-bg { stroke: var(--bg2); fill: none; }
+    .ring-fg { fill: none; stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1); }
+
+    /* ---------------- day bar ---------------- */
+    .daybar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 26px 0 14px;
+    }
+    .daybar h2 { font-size: 24px; }
+    .daybar h2::first-letter { text-transform: uppercase; }
+    .daybar .sub { color: var(--muted); font-size: 14px; }
+    .iconbtn {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+      background: var(--card); display: grid; place-items: center; font-size: 18px;
+      transition: .15s;
+    }
+    .iconbtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .iconbtn:disabled { opacity: .3; cursor: default; }
+    .todaybtn {
+      border: none; background: var(--accent-soft); color: var(--accent);
+      font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 999px;
     }
 
-    .progress-circle {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      color: white;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    /* ---------------- domains ---------------- */
+    .domains { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+
+    .domain { --c: var(--accent); --cs: var(--accent-soft); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .d-credinta { --c: var(--credinta); --cs: var(--credinta-soft); }
+    .d-biserica { --c: var(--biserica); --cs: var(--biserica-soft); }
+    .d-alim     { --c: var(--alim);     --cs: var(--alim-soft); }
+    .d-miscare  { --c: var(--miscare);  --cs: var(--miscare-soft); }
+    .d-muzica   { --c: var(--muzica);   --cs: var(--muzica-soft); }
+
+    .domain > header { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; }
+    .dicon {
+      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+      font-size: 21px; background: var(--cs); flex: none;
+    }
+    .domain > header h3 { font-size: 19px; flex: 1; }
+    .domain > header .count {
+      font-size: 13px; font-weight: 700; color: var(--c); background: var(--cs);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .domain.complete > header .count::after { content: " ✓"; }
+    .domain .rest { color: var(--muted); font-size: 14px; padding: 6px 2px; }
+
+    .item {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+      padding: 12px 12px 12px 14px; border-radius: 16px;
+      background: var(--bg); border: 1.5px solid transparent;
+      transition: background .2s, border-color .2s, transform .1s;
+    }
+    .item:active { transform: scale(.985); }
+    .item:hover { border-color: color-mix(in srgb, var(--c) 35%, transparent); }
+    .item .txt { flex: 1; min-width: 0; }
+    .item .name { font-weight: 600; display: block; }
+    .item .meta { font-size: 13px; color: var(--muted); display: block; margin-top: 1px; }
+    .item .tick {
+      width: 30px; height: 30px; border-radius: 50%; flex: none;
+      border: 2px solid color-mix(in srgb, var(--c) 45%, var(--line));
+      display: grid; place-items: center; color: #fff; font-size: 16px; font-weight: 700;
+      transition: .25s cubic-bezier(.2,.9,.3,1.4);
+    }
+    .item.done { background: var(--cs); }
+    .item.done .name { color: var(--c); }
+    .item.done .tick { background: var(--c); border-color: var(--c); transform: scale(1.08); }
+    .item.done .tick::before { content: "✓"; }
+    .item.optional .tick { border-style: dashed; }
+    .item .together { color: var(--andreea); font-weight: 700; }
+
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: var(--bg2); color: var(--muted); margin-left: 6px; vertical-align: 1px;
     }
 
-    .marian-circle {
-      background: var(--primary);
+    /* ---------------- week grid ---------------- */
+    .week { overflow-x: auto; }
+    .wk-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .wk-head .nav2 { display: flex; gap: 8px; align-items: center; }
+    .wk-head .range { font-weight: 600; }
+    table.grid { border-collapse: separate; border-spacing: 0 6px; width: 100%; min-width: 520px; }
+    .grid th { font-size: 12px; color: var(--muted); font-weight: 600; padding: 0 2px 4px; }
+    .grid th.today { color: var(--accent); }
+    .grid th span { display: block; font-size: 16px; color: var(--text); font-weight: 700; }
+    .grid th.today span { color: var(--accent); }
+    .grid td.hname { font-size: 14px; font-weight: 600; padding-right: 10px; white-space: nowrap; }
+    .grid td.hname small { color: var(--muted); font-weight: 500; margin-left: 4px; }
+    .grid td.c { text-align: center; padding: 0 2px; }
+    .cell {
+      width: 34px; height: 34px; border-radius: 11px; border: none; display: inline-grid; place-items: center;
+      background: var(--bg); color: var(--muted); font-size: 14px; transition: .2s;
+    }
+    .cell.sched { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 30%, var(--line)); }
+    .cell.done { background: var(--c); color: #fff; box-shadow: none; }
+    .cell.done::before { content: "✓"; font-weight: 700; }
+    .cell.miss { background: color-mix(in srgb, var(--c) 8%, var(--bg)); }
+    .cell.miss::before { content: "·"; font-size: 20px; color: color-mix(in srgb, var(--c) 60%, var(--muted)); }
+    .cell.off { background: transparent; cursor: default; }
+    .cell.off::before { content: "–"; opacity: .35; }
+    .cell.future { opacity: .45; cursor: default; }
+    .grid td.score { font-size: 13px; font-weight: 700; color: var(--muted); padding-left: 8px; white-space: nowrap; }
+
+    /* ---------------- reading ---------------- */
+    .reading-top { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; }
+    .bar { height: 10px; background: var(--bg2); border-radius: 999px; overflow: hidden; margin: 12px 0 8px; }
+    .bar > i { display: block; height: 100%; border-radius: 999px; background: var(--c, var(--accent)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+    .pace { font-size: 14px; font-weight: 600; }
+    .pace.ok { color: var(--miscare); }
+    .pace.behind { color: var(--alim); }
+    .next-up {
+      margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: var(--credinta-soft);
+      display: flex; gap: 12px; align-items: center;
+    }
+    .next-up .big { font-family: Fraunces, serif; font-size: 20px; font-weight: 700; }
+    .next-up .t { color: var(--muted); font-size: 14px; }
+
+    .book { border-top: 1px solid var(--line); }
+    .book:first-of-type { margin-top: 16px; }
+    .book > button {
+      width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 2px;
+      background: none; border: none; text-align: left;
+    }
+    .book > button .bn { font-family: Fraunces, serif; font-weight: 700; font-size: 18px; flex: 1; }
+    .book > button .bc { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .book > button .mini { width: 70px; height: 6px; background: var(--bg2); border-radius: 9px; overflow: hidden; }
+    .book > button .mini i { display: block; height: 100%; background: var(--credinta); }
+    .book > button .chev { transition: transform .2s; color: var(--muted); }
+    .book.open > button .chev { transform: rotate(90deg); }
+    .chapters { display: none; padding: 0 0 16px; }
+    .book.open .chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+    .ch {
+      display: flex; gap: 10px; align-items: center; text-align: left; width: 100%;
+      padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card);
+      font-size: 14px; transition: .15s;
+    }
+    .ch .n {
+      width: 28px; height: 28px; flex: none; border-radius: 9px; display: grid; place-items: center;
+      background: var(--bg2); font-weight: 700; font-size: 13px;
+    }
+    .ch.done { background: var(--credinta-soft); border-color: transparent; }
+    .ch.done .n { background: var(--credinta); color: #fff; }
+    .ch.current { border-color: var(--credinta); box-shadow: 0 0 0 3px color-mix(in srgb, var(--credinta) 18%, transparent); }
+    .ch .when { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+    .backlog .ch { border-color: var(--line); }
+
+    /* ---------------- home ---------------- */
+    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 760px) { .duo { grid-template-columns: 1fr; } }
+
+    .pcard { --pc: var(--marian); --pcs: var(--marian-soft); display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: inherit; }
+    .pcard.andreea { --pc: var(--andreea); --pcs: var(--andreea-soft); }
+    .pcard .row { display: flex; align-items: center; gap: 16px; }
+    .pcard h3 { font-size: 26px; }
+    .pcard .go { margin-left: auto; color: var(--pc); font-weight: 700; font-size: 14px; }
+    .pcard .left { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pcard .left span { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--bg); }
+    .pcard .left span.ok { background: var(--pcs); color: var(--pc); }
+    .pcard .alldone { color: var(--pc); font-weight: 700; }
+    .pcard:hover { border-color: color-mix(in srgb, var(--pc) 40%, var(--line)); }
+
+    .church { --c: var(--biserica); --cs: var(--biserica-soft); }
+    .svc {
+      display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center;
+      padding: 12px 0; border-top: 1px solid var(--line);
+    }
+    .svc:first-of-type { border-top: none; }
+    .svc .when { font-weight: 600; }
+    .svc .when small { display: block; color: var(--muted); font-weight: 500; font-size: 13px; }
+    .svc .when .both { color: var(--biserica); font-weight: 700; }
+    .who {
+      --pc: var(--marian); --pcs: var(--marian-soft);
+      border: 2px dashed color-mix(in srgb, var(--pc) 40%, var(--line)); background: transparent;
+      width: 46px; height: 46px; border-radius: 50%; font-weight: 700; color: var(--pc); transition: .2s;
+    }
+    .who.a { --pc: var(--andreea); --pcs: var(--andreea-soft); }
+    .who.on { background: var(--pc); border: 2px solid var(--pc); color: #fff; }
+    .who:disabled { opacity: .35; cursor: default; }
+    .svc.both { background: linear-gradient(90deg, var(--biserica-soft), transparent); margin: 0 -22px; padding: 12px 22px; }
+
+    .vs { display: grid; gap: 14px; }
+    .vs .who-row { display: grid; grid-template-columns: 80px 1fr 64px; align-items: center; gap: 12px; font-weight: 600; }
+    .vs .who-row .bar { margin: 0; }
+    .vs .who-row b { text-align: right; font-size: 14px; }
+
+    .verse {
+      text-align: center; padding: 40px 20px 20px; color: var(--muted);
+      font-family: Fraunces, serif; font-style: italic; font-size: 17px; max-width: 56ch; margin: 0 auto;
     }
 
-    .andreea-circle {
-      background: var(--secondary);
+    /* ---------------- toast ---------------- */
+    #toast {
+      position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 50;
+      transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+      background: var(--text); color: var(--bg); padding: 12px 20px; border-radius: 999px;
+      font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: .35s cubic-bezier(.2,.9,.3,1.2);
+      white-space: nowrap;
+    }
+    #toast.show { transform: translate(-50%, 0); opacity: 1; }
+    @media (min-width: 761px) { #toast { bottom: 32px; } }
+
+    .burst { position: fixed; pointer-events: none; z-index: 60; font-size: 22px; animation: burst 1s ease-out forwards; }
+    @keyframes burst {
+      from { transform: translate(0,0) scale(.6); opacity: 1; }
+      to { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--r)); opacity: 0; }
     }
 
-    .progress-bar {
-      margin: 20px 0;
-      height: 12px;
-      background: #eee;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      transition: .3s;
-    }
-
-    .marian-fill {
-      background: var(--primary);
-    }
-
-    .andreea-fill {
-      background: var(--secondary);
-    }
-
-    .mobile-switch{
-      display:none;
-      text-align:center;
-      margin-bottom:20px;
-    }
-
-    .mobile-switch button{
-      border:none;
-      background:#6d5dfc;
-      color:white;
-      padding:14px 24px;
-      border-radius:999px;
-      font-size:16px;
-      font-weight:bold;
-      cursor:pointer;
-    }
-
-    @media (max-width:900px){
-
-      .mobile-switch{
-        display:block;
-      }
-
-      .card{
-        display:none;
-      }
-
-      .card.active{
-        display:block;
-      }
-    }
-
-    .day {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 10px;
-      padding: 12px;
-      border-radius: 14px;
-      background: #fafafa;
-      border: 1px solid #eee;
-    }
-
-    .day.done {
-      background: #ecfff0;
-      border-color: #b7e6bf;
-    }
-
-    .day input {
-      width: 20px;
-      height: 20px;
-      margin-top: 2px;
-    }
-
-    .day strong {
-      display: block;
-    }
-
-    .reset {
-      display: block;
-      margin: 30px auto;
-      padding: 14px 24px;
-      border: none;
-      border-radius: 999px;
-      background: #222;
-      color: white;
-      cursor: pointer;
-    }
-
-    footer {
-      text-align: center;
-      padding: 20px;
-      color: #666;
-    }
-
-    @media (max-width: 900px) {
-      .cards {
-        grid-template-columns: 1fr;
-      }
-
-      .hero h1 {
-        font-size: 2rem;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 
 <body>
 
-<section class="hero">
-  <h1>📖 Plan Noul Testament</h1>
-  <p>Marian &amp; Andreea • Citim impreuna si urmarim progresul separat</p>
-  <div class="status local" id="status">Se conecteaza...</div>
-</section>
+<header class="top">
+  <div class="brand">Planner <em>M &amp; A</em></div>
+  <nav class="nav" id="nav">
+    <a href="#/" data-v="home">🤍 Împreună</a>
+    <a href="#/marian" data-v="marian"><span class="dot" style="background:var(--marian)"></span>Marian</a>
+    <a href="#/andreea" data-v="andreea"><span class="dot" style="background:var(--andreea)"></span>Andreea</a>
+  </nav>
+  <span class="status" id="status"><span class="txt">Se conectează…</span></span>
+</header>
 
-
-<div class="mobile-switch">
-  <button id="switchBtn">
-    Schimbă cu <span id="nextUser">Andreea</span>
-  </button>
-</div>
-
-
-
-<div class="container">
-
-  <div class="cards">
-
-      <div class="card active" id="card-marian">
-      <div class="card-header">
-        <div>
-          <h2>Marian</h2>
-        </div>
-        <div class="progress-circle marian-circle">
-          <span id="marianPercent">0%</span>
-        </div>
-      </div>
-
-      <div class="progress-bar">
-        <div id="marianBar" class="progress-fill marian-fill"></div>
-      </div>
-
-      <div id="marianPlan"></div>
-    </div>
-
-    <div class="card" id="card-andreea">
-      <div class="card-header">
-        <div>
-          <h2>Andreea</h2>
-        </div>
-        <div class="progress-circle andreea-circle">
-          <span id="andreeaPercent">0%</span>
-        </div>
-      </div>
-
-      <div class="progress-bar">
-        <div id="andreeaBar" class="progress-fill andreea-fill"></div>
-      </div>
-
-      <div id="andreeaPlan"></div>
-    </div>
-
-  </div>
-
-  <button class="reset" id="resetBtn">
-    Reseteaza progresul
-  </button>
-
-</div>
-
-<footer>
-  ✨ "Cuvantul Tau este o candela pentru picioarele mele si o lumina pe cararea mea."
-</footer>
+<main id="app"></main>
+<div id="toast"></div>
 
 <script type="module">
   import { initializeApp }
     from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-
   import { getFirestore, doc, setDoc, onSnapshot }
     from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-  /* ------------------------------------------------------------------
-     CONFIGURARE FIREBASE
-
-     Completeaza valorile de mai jos cu datele proiectului tau Firebase
-     (Firebase Console -> Project settings -> Your apps -> Web app -> Config).
-
-     Cat timp "projectId" e gol, site-ul functioneaza pe localStorage,
-     exact ca inainte.
-
-     Pasii compleți sunt in README.md.
-  ------------------------------------------------------------------ */
+  /* ==================================================================
+     CONFIGURARE
+  ================================================================== */
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyBbtdHzSHbuHrDmRbFs5V22gwvDuGFjVvo",
     authDomain: "planner-971c6.firebaseapp.com",
@@ -308,13 +421,103 @@
     messagingSenderId: "626955473061",
     appId: "1:626955473061:web:96604b57bc7d046aea7d4c"
   };
-
-  // Colectia si documentele unde se salveaza progresul in Firestore.
   const COLLECTION = "planner";
-
   const PEOPLE = ["marian", "andreea"];
+  const NAMES = { marian: "Marian", andreea: "Andreea" };
 
-  const plan = [
+  // Ziua în care începe planul nou (Evanghelii + Fapte) și obiceiurile.
+  const START = new Date(2026, 11, 8); // 8 decembrie 2026
+
+  /* ------------------------------------------------------------------
+     DOMENII ȘI OBICEIURI
+     days: zilele săptămânii (0 = duminică ... 6 = sâmbătă); null = zilnic
+     optional: nu intră în scorul zilei (are obiectiv săptămânal)
+  ------------------------------------------------------------------ */
+  const DOMAINS = [
+    { id: "credinta", name: "Cuvântul",    icon: "📖" },
+    { id: "biserica", name: "Biserică",    icon: "⛪" },
+    { id: "miscare",  name: "Mișcare",     icon: "🏃" },
+    { id: "alim",     name: "Alimentație", icon: "🥗" },
+    { id: "muzica",   name: "Vioară",      icon: "🎻" }
+  ];
+
+  const HABITS = [
+    { id: "citire",  domain: "credinta", name: "Citire Evanghelii + Fapte", icon: "📖", people: ["marian", "andreea"], days: null },
+    { id: "bis_ma",  domain: "biserica", name: "Biserică — marți",        icon: "⛪", people: ["marian", "andreea"], days: [2], church: true },
+    { id: "bis_jo",  domain: "biserica", name: "Biserică — joi",          icon: "⛪", people: ["marian", "andreea"], days: [4], church: true },
+    { id: "bis_dd",  domain: "biserica", name: "Duminică dimineața",      icon: "🌅", people: ["marian", "andreea"], days: [0], church: true },
+    { id: "bis_ds",  domain: "biserica", name: "Duminică seara",          icon: "🌙", people: ["marian", "andreea"], days: [0], church: true },
+    { id: "miscare", domain: "miscare",  name: "30 min mișcare / plimbare", icon: "🚶", people: ["marian", "andreea"], days: null },
+    { id: "sala",    domain: "miscare",  name: "Sală",                    icon: "🏋️", people: ["marian"], days: null, optional: true, target: 3 },
+    { id: "nofast",  domain: "alim",     name: "Fără fast food",          icon: "🍔", people: ["marian", "andreea"], days: null },
+    { id: "nocafe",  domain: "alim",     name: "Fără cafeină",            icon: "☕", people: ["andreea"], days: null, meta: "bifează seara, la final de zi" },
+    { id: "nochoc",  domain: "alim",     name: "Fără ciocolată",          icon: "🍫", people: ["andreea"], days: null },
+    { id: "vioara",  domain: "muzica",   name: "Repetat vioara",          icon: "🎻", people: ["marian", "andreea"], days: [4, 5, 6, 0] }
+  ];
+
+  /* ------------------------------------------------------------------
+     PLAN NOU: EVANGHELII + FAPTE (1 capitol pe zi)
+  ------------------------------------------------------------------ */
+  const BOOKS = [
+    ["Matei", [
+      "Genealogia și nașterea lui Isus", "Magii și fuga în Egipt", "Ioan Botezătorul și botezul lui Isus",
+      "Ispitirea în pustie; primii ucenici", "Fericirile; sare și lumină", "Tatăl nostru; comori în cer",
+      "Nu judecați; casa pe stâncă", "Vindecări și furtuna potolită", "Chemarea lui Matei; vindecări",
+      "Trimiterea celor doisprezece", "Veniți la Mine, cei trudiți", "Domnul Sabatului; semnul lui Iona",
+      "Pildele Împărăției", "Hrănirea celor 5000; Isus pe ape", "Tradițiile oamenilor; femeia cananeancă",
+      "Mărturisirea lui Petru", "Schimbarea la față", "Cine e cel mai mare; iertarea",
+      "Căsătoria; tânărul bogat", "Lucrătorii viei; slujirea", "Intrarea în Ierusalim; curățirea Templului",
+      "Nunta fiului de împărat; porunca cea mare", "Vai vouă, farisei", "Semnele sfârșitului",
+      "Fecioarele, talanții și judecata", "Cina cea de taină; Ghetsimani", "Răstignirea",
+      "Învierea și Marea Trimitere"
+    ]],
+    ["Marcu", [
+      "Începutul Evangheliei; primii ucenici", "Paraliticul coborât prin acoperiș", "Alegerea celor doisprezece",
+      "Pilda semănătorului; furtuna", "Legiune; fiica lui Iair", "Respins la Nazaret; hrănirea celor 5000",
+      "Curat și necurat; femeia sirofeniciană", "Hrănirea celor 4000; mărturisirea lui Petru",
+      "Schimbarea la față; băiatul îndrăcit", "Copiii; orbul Bartimeu", "Intrarea în Ierusalim; smochinul",
+      "Vierii răi; banul văduvei", "Semnele vremurilor", "Ungerea din Betania; Ghetsimani",
+      "Pilat și crucea", "Învierea"
+    ]],
+    ["Luca", [
+      "Vestirea nașterii lui Ioan și a lui Isus", "Nașterea lui Isus; Isus la Templu", "Ioan Botezătorul; genealogia",
+      "Ispitirea; sinagoga din Nazaret", "Pescuirea minunată; chemarea lui Levi", "Fericirile și dragostea de vrăjmași",
+      "Sutașul; femeia păcătoasă iertată", "Semănătorul; furtuna; fiica lui Iair", "Trimiterea celor 12; schimbarea la față",
+      "Samariteanul milos; Marta și Maria", "Tatăl nostru; cereți și vi se va da", "Bogatul nebun; nu vă îngrijorați",
+      "Ușa cea strâmtă", "Marele ospăț; prețul uceniciei", "Oaia, banul și fiul pierdut",
+      "Ispravnicul necredincios; bogatul și Lazăr", "Iertarea; cei zece leproși", "Văduva stăruitoare; vameșul și fariseul",
+      "Zacheu; intrarea în Ierusalim", "Autoritatea lui Isus; vierii", "Banul văduvei; semnele sfârșitului",
+      "Cina; Ghetsimani; lepădarea lui Petru", "Răstignirea", "Învierea; drumul spre Emaus"
+    ]],
+    ["Ioan", [
+      "Cuvântul S-a făcut trup", "Nunta din Cana", "Nicodim — nașterea din nou", "Femeia samariteancă",
+      "Vindecarea de la Betesda", "Pâinea vieții", "Râuri de apă vie", "Adevărul vă va face slobozi",
+      "Orbul din naștere", "Păstorul cel bun", "Învierea lui Lazăr", "Ungerea și intrarea în Ierusalim",
+      "Spălarea picioarelor", "Eu sunt calea, adevărul și viața", "Vița și mlădițele", "Lucrarea Duhului Sfânt",
+      "Rugăciunea Marelui Preot", "Arestarea și judecata", "Răstignirea", "Mormântul gol; Toma",
+      "Pe malul mării; Petru restaurat"
+    ]],
+    ["Fapte", [
+      "Înălțarea; alegerea lui Matia", "Cincizecimea", "Vindecarea ologului", "Petru și Ioan în fața Sinedriului",
+      "Anania și Safira", "Alegerea celor șapte", "Cuvântarea și moartea lui Ștefan", "Filip în Samaria; famenul etiopian",
+      "Convertirea lui Saul", "Corneliu", "Biserica din Antiohia", "Petru eliberat din temniță",
+      "Prima călătorie misionară", "Listra și Derbe", "Sinodul din Ierusalim", "Lidia; temnicerul din Filipi",
+      "Tesalonic, Bereea, Atena", "Corint; Priscila și Acuila", "Efes; răscoala argintarilor",
+      "Rămas-bun de la prezbiterii din Efes", "Pavel arestat la Ierusalim", "Mărturia lui Pavel",
+      "Uneltirea împotriva lui Pavel", "Pavel înaintea lui Felix", "Apelul la Cezarul",
+      "Pavel înaintea lui Agripa", "Furtuna și naufragiul", "Pavel la Roma"
+    ]]
+  ];
+
+  const GOSPEL = [];
+  BOOKS.forEach(([book, titles]) =>
+    titles.forEach((title, i) => GOSPEL.push({ book, ch: i + 1, title })));
+
+  /* ------------------------------------------------------------------
+     PLANUL VECHI (Noul Testament) — păstrat pentru restanțele lui Marian.
+     Indexul rămâne identic, ca bifările vechi ("d0", "d1"...) să se potrivească.
+  ------------------------------------------------------------------ */
+  const NT_RAW = [
     ["1 Iulie 2026", "Romani 1 - Puterea Evangheliei și starea omenirii"],
     ["2 Iulie 2026", "Romani 2 - Judecata dreaptă a lui Dumnezeu"],
     ["3 Iulie 2026", "Romani 3 - Toți au păcătuit; neprihănirea prin credință"],
@@ -457,285 +660,720 @@
     ["17 Noiembrie 2026", "Apocalipsa 19 - Nunta Mielului și întoarcerea triumfală a lui Hristos"],
     ["18 Noiembrie 2026", "Apocalipsa 20 - Împărăția de 1000 de ani și Judecata de Apoi"],
     ["19 Noiembrie 2026", "Apocalipsa 21 - Noul Ierusalim, cerul nou și pământul nou"],
-    ["20 Noiembrie 2026", "Apocalipsa 22 - Râul vieții, venirea grabnică și încheierea"]]
+    ["20 Noiembrie 2026", "Apocalipsa 22 - Râul vieții, venirea grabnică și încheierea"]];
+  const NT = NT_RAW.map(([, text]) => {
+    const [ref, ...rest] = text.split(" - ");
+    return { ref, title: rest.join(" - ") };
+  });
 
-  /* ------------------------------------------------------------------
-     STARE
-     Cheile sunt "d<index>" (ex: d0, d1) pentru ca Firestore sa poata
-     face merge pe campuri individuale fara sa rescrie tot obiectul.
-  ------------------------------------------------------------------ */
-  const state = {
-    marian: {},
-    andreea: {}
+  const TRACKS = {
+    ev: { field: "ev",   pre: "c", items: GOSPEL, label: i => `${GOSPEL[i].book} ${GOSPEL[i].ch}`, title: i => GOSPEL[i].title },
+    nt: { field: "days", pre: "d", items: NT,     label: i => NT[i].ref,                              title: i => NT[i].title }
   };
 
-  const key = index => "d" + index;
+  /* ==================================================================
+     DATE
+  ================================================================== */
+  const WD = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
+  const WDS = ["Du", "Lu", "Ma", "Mi", "Jo", "Vi", "Sâ"];
+  const MONTHS = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie",
+                  "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
 
-  /* ------------------------------------------------------------------
-     LOCALSTORAGE (cache offline + fallback daca Firebase nu e configurat)
-  ------------------------------------------------------------------ */
-  function loadLocal(person) {
-    try {
-      return JSON.parse(localStorage.getItem(person) || "{}");
-    } catch {
-      return {};
-    }
-  }
+  const pad = n => String(n).padStart(2, "0");
+  const dk = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  const fromKey = k => new Date(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8));
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const diffDays = (a, b) => Math.round((b - a) / 864e5);
+  const mondayOf = d => addDays(d, -((d.getDay() + 6) % 7));
+  const fmtDay = d => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const fmtShort = d => `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
 
-  function saveLocal(person) {
-    try {
-      localStorage.setItem(person, JSON.stringify(state[person]));
-    } catch {
-      /* modul privat / storage plin - ignoram */
-    }
-  }
+  const planEnd = addDays(START, GOSPEL.length - 1);
 
-  // Datele vechi erau salvate cu index numeric ("0", "1", ...).
-  // Le convertim la noul format "d0", "d1".
-  function normalize(data) {
+  /* ==================================================================
+     STARE + PERSISTENȚĂ
+  ================================================================== */
+  const blank = () => ({ days: {}, ev: {}, h: {} });
+  const state = { marian: blank(), andreea: blank() };
+
+  const clean = m => {
     const out = {};
+    Object.entries(m || {}).forEach(([k, v]) => {
+      if (v) out[/^\d+$/.test(k) ? "d" + k : k] = v;
+    });
+    return out;
+  };
+  const cleanH = h => {
+    const out = {};
+    Object.entries(h || {}).forEach(([k, v]) => {
+      const c = clean(v);
+      if (Object.keys(c).length) out[k] = c;
+    });
+    return out;
+  };
+  const fromData = d => ({ days: clean(d?.days), ev: clean(d?.ev), h: cleanH(d?.h) });
 
-    Object.keys(data || {}).forEach(k => {
-      if (!data[k]) {
-        return;
+  const CACHE = p => "planner2_" + p;
+  function loadLocal(p) {
+    try {
+      const v = localStorage.getItem(CACHE(p));
+      if (v) return fromData(JSON.parse(v));
+      // compatibil cu varianta veche
+      return fromData({ days: JSON.parse(localStorage.getItem(p) || "{}") });
+    } catch { return blank(); }
+  }
+  function saveLocal(p) {
+    try { localStorage.setItem(CACHE(p), JSON.stringify(state[p])); } catch { /* ignorăm */ }
+  }
+  PEOPLE.forEach(p => { state[p] = loadLocal(p); });
+
+  /* ---- Firestore ---- */
+  let db = null;
+  const docRef = p => doc(db, COLLECTION, p);
+  const statusEl = document.getElementById("status");
+  function setStatus(text, type) {
+    statusEl.innerHTML = `<span class="txt">${text}</span>`;
+    statusEl.className = "status " + type;
+    statusEl.title = text;
+  }
+
+  async function push(p, patch) {
+    if (!db) return;
+    try {
+      await setDoc(docRef(p), { ...patch, updatedAt: Date.now() }, { merge: true });
+      setStatus("Sincronizat", "online");
+    } catch (err) {
+      console.error(err);
+      setStatus("Offline — salvat local", "error");
+    }
+  }
+
+  function connect() {
+    // ?local în URL = mod de test, fără sincronizare online
+    if (!FIREBASE_CONFIG.projectId || new URLSearchParams(location.search).has("local")) {
+      setStatus("Salvare locală", "local"); return;
+    }
+    try {
+      db = getFirestore(initializeApp(FIREBASE_CONFIG));
+    } catch (err) {
+      console.error(err); db = null;
+      setStatus("Eroare Firebase — salvare locală", "error");
+      return;
+    }
+    PEOPLE.forEach(p => {
+      onSnapshot(docRef(p), snap => {
+        state[p] = fromData(snap.data());
+        saveLocal(p);
+        render();
+        setStatus("Sincronizat", "online");
+      }, err => {
+        console.error(err);
+        setStatus("Offline — salvat local", "error");
+      });
+    });
+  }
+
+  /* ==================================================================
+     LOGICĂ
+  ================================================================== */
+  const habitsFor = p => HABITS.filter(h => h.people.includes(p));
+  const scheduledOn = (h, d) => d >= START && (!h.days || h.days.includes(d.getDay()));
+
+  // lectura
+  const isRead = (p, t, i) => !!state[p][t.field][t.pre + i];
+  const readOn = (p, t, k) => t.items.map((_, i) => i).filter(i => state[p][t.field][t.pre + i] === k);
+  const nextUnread = (p, t) => t.items.findIndex((_, i) => !isRead(p, t, i));
+  const readCount = (p, t) => t.items.reduce((n, _, i) => n + (isRead(p, t, i) ? 1 : 0), 0);
+
+  function isDone(p, h, k) {
+    if (h.id === "citire") return readOn(p, TRACKS.ev, k).length > 0;
+    return !!state[p].h[k]?.[h.id];
+  }
+
+  function required(p, d) {
+    return habitsFor(p).filter(h => !h.optional && scheduledOn(h, d));
+  }
+
+  function dayScore(p, d) {
+    const items = required(p, d);
+    if (!items.length) return null;
+    const k = dk(d);
+    const done = items.filter(h => isDone(p, h, k)).length;
+    return { done, total: items.length };
+  }
+
+  function streak(p) {
+    let d = today();
+    const s = dayScore(p, d);
+    if (!s || s.done < s.total) d = addDays(d, -1);
+    let n = 0;
+    while (d >= START && n < 2000) {
+      const sc = dayScore(p, d);
+      if (sc && sc.done < sc.total) break;
+      if (sc) n++;
+      d = addDays(d, -1);
+    }
+    return n;
+  }
+
+  function weekPct(p, monday) {
+    let done = 0, total = 0;
+    const t = today();
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(monday, i);
+      if (d > t) break;
+      const s = dayScore(p, d);
+      if (s) { done += s.done; total += s.total; }
+    }
+    return total ? done / total : 0;
+  }
+
+  function weekCount(p, id, monday) {
+    let n = 0;
+    for (let i = 0; i < 7; i++) if (state[p].h[dk(addDays(monday, i))]?.[id]) n++;
+    return n;
+  }
+
+  function readingPace(p) {
+    const read = readCount(p, TRACKS.ev);
+    const t = today();
+    const expected = t < START ? 0 : Math.min(GOSPEL.length, diffDays(START, t) + 1);
+    return { read, expected, diff: read - expected };
+  }
+
+  /* ---- modificări ---- */
+  function setHabit(p, id, k, val) {
+    const h = state[p].h;
+    if (val) (h[k] ??= {})[id] = true;
+    else if (h[k]) { delete h[k][id]; if (!Object.keys(h[k]).length) delete h[k]; }
+    saveLocal(p);
+    push(p, { h: { [k]: { [id]: !!val } } });
+  }
+
+  function setRead(p, tn, i, val) {
+    const t = TRACKS[tn];
+    const key = t.pre + i;
+    if (val) state[p][t.field][key] = val;
+    else delete state[p][t.field][key];
+    saveLocal(p);
+    push(p, { [t.field]: { [key]: val || false } });
+  }
+
+  function toggleItem(p, id, k) {
+    const before = dayScore(p, fromKey(k));
+    if (id === "citire" || id === "nt") {
+      const t = TRACKS[id === "citire" ? "ev" : "nt"];
+      const tn = id === "citire" ? "ev" : "nt";
+      const on = readOn(p, t, k);
+      if (on.length) setRead(p, tn, on[on.length - 1], false);
+      else {
+        const i = nextUnread(p, t);
+        if (i >= 0) setRead(p, tn, i, k);
+      }
+    } else {
+      setHabit(p, id, k, !state[p].h[k]?.[id]);
+    }
+    const after = dayScore(p, fromKey(k));
+    render();
+    if (after && after.done === after.total && (!before || before.done < before.total)) {
+      celebrate(`Zi completă, ${NAMES[p]}! 🔥 ${streak(p)} ${streak(p) === 1 ? "zi" : "zile"} la rând`);
+    }
+  }
+
+  /* ==================================================================
+     UI
+  ================================================================== */
+  const ui = {
+    view: "home",
+    date: { marian: today(), andreea: today() },
+    week: { marian: 0, andreea: 0, home: 0 },
+    open: {}
+  };
+
+  const app = document.getElementById("app");
+
+  function ring(pct, size, stroke, color, label, sub) {
+    const r = (size - stroke) / 2, c = 2 * Math.PI * r, o = c * (1 - Math.max(0, Math.min(1, pct)));
+    return `<div class="ring-wrap" style="width:${size}px;height:${size}px">
+      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+        <circle class="ring-bg" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}"/>
+        <circle class="ring-fg" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}"
+          stroke="${color}" stroke-dasharray="${c}" stroke-dashoffset="${o}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
+      </svg>
+      <div class="lbl"><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</div>
+    </div>`;
+  }
+
+  const daysLabel = h => !h.days ? "zilnic"
+    : h.days.map(d => ["Dum", "Lun", "Mar", "Mie", "Joi", "Vin", "Sâm"][d]).join(" · ");
+
+  function nextScheduled(h, from) {
+    for (let i = 1; i <= 7; i++) {
+      const d = addDays(from, i);
+      if (scheduledOn(h, d)) return i === 1 ? "mâine" : WD[d.getDay()];
+    }
+    return "";
+  }
+
+  /* ---------------- pagina unei persoane ---------------- */
+  function personView(p) {
+    const other = PEOPLE.find(x => x !== p);
+    const t = today();
+    const d = ui.date[p];
+    const k = dk(d);
+    const isToday = +d === +t;
+    const sTodayRaw = dayScore(p, t);
+    const sToday = sTodayRaw || { done: 0, total: 0 };
+    const st = streak(p);
+    const wk = Math.round(weekPct(p, mondayOf(t)) * 100);
+    const pace = readingPace(p);
+    const color = `var(--${p})`;
+
+    let html = `
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Planul de disciplină al ${p === "marian" ? "lui" : "ei"}</div>
+          <h1>${NAMES[p]}<i>.</i></h1>
+          <p>${p === "marian"
+            ? "Credincios în cele mici: Cuvântul, biserica, sala și mișcarea, fără fast food."
+            : "Credincioasă în cele mici: Cuvântul, biserica, mișcarea și obiceiuri bune la masă."}</p>
+          <div class="chips">
+            <span class="chip">🔥 <b>${st}</b> ${st === 1 ? "zi" : "zile"} la rând</span>
+            <span class="chip">📅 <b>${wk}%</b> săptămâna asta</span>
+            <span class="chip">📖 <b>${pace.read}</b>/${GOSPEL.length} capitole</span>
+          </div>
+        </div>
+        ${ring(sToday.total ? sToday.done / sToday.total : 0, 132, 12, color,
+              `${sToday.done}/${sToday.total}`, "azi")}
+      </section>
+
+      <div class="daybar">
+        <button class="iconbtn" data-act="day" data-d="-1" ${d <= START ? "disabled" : ""} aria-label="Ziua anterioară">‹</button>
+        <div style="flex:1;text-align:center">
+          <h2>${isToday ? "Azi" : WD[d.getDay()]}, ${fmtDay(d)}</h2>
+          <div class="sub">${isToday ? WD[d.getDay()] : "bifezi pentru o zi trecută"}</div>
+        </div>
+        ${isToday ? "" : `<button class="todaybtn" data-act="today">Azi</button>`}
+        <button class="iconbtn" data-act="day" data-d="1" ${isToday ? "disabled" : ""} aria-label="Ziua următoare">›</button>
+      </div>
+
+      <div class="domains">`;
+
+    DOMAINS.forEach(dom => {
+      const hs = habitsFor(p).filter(h => h.domain === dom.id);
+      if (!hs.length) return;
+      const active = hs.filter(h => scheduledOn(h, d));
+      const req = active.filter(h => !h.optional);
+      const doneN = req.filter(h => isDone(p, h, k)).length;
+      const complete = req.length && doneN === req.length;
+      const extra = p === "marian" && dom.id === "credinta" && nextUnread(p, TRACKS.nt) >= 0;
+
+      html += `<article class="card domain d-${dom.id} ${complete ? "complete" : ""}">
+        <header>
+          <div class="dicon">${dom.icon}</div>
+          <h3>${dom.name}</h3>
+          ${req.length ? `<span class="count">${doneN}/${req.length}</span>` : ""}
+        </header>`;
+
+      if (!active.length && !extra) {
+        const nx = hs.map(h => nextScheduled(h, d)).filter(Boolean)[0];
+        html += `<div class="rest">Liber azi${nx ? ` — următoarea dată: <b>${nx}</b>` : ""} ✨</div>`;
       }
 
-      out[/^\d+$/.test(k) ? "d" + k : k] = true;
+      active.forEach(h => {
+        const done = isDone(p, h, k);
+        let meta = h.meta || daysLabel(h);
+        if (h.id === "citire") {
+          const on = readOn(p, TRACKS.ev, k);
+          const i = on.length ? on[on.length - 1] : nextUnread(p, TRACKS.ev);
+          meta = i >= 0 ? `<b>${TRACKS.ev.label(i)}</b> · ${TRACKS.ev.title(i)}` : "Plan terminat! 🎉";
+        }
+        if (h.church && state[other].h[k]?.[h.id]) {
+          meta = done ? `<span class="together">împreună cu ${NAMES[other]} ❤</span>`
+                      : `${NAMES[other]} a bifat deja`;
+        }
+        if (h.target) {
+          const n = weekCount(p, h.id, mondayOf(d));
+          meta = `obiectiv ${h.target}×/săptămână · <b>${n}/${h.target}</b>${n >= h.target ? " 💪" : ""}`;
+        }
+        html += `<button class="item ${done ? "done" : ""} ${h.optional ? "optional" : ""}"
+                   role="checkbox" aria-checked="${done}" data-act="toggle" data-p="${p}" data-id="${h.id}" data-k="${k}">
+          <span class="txt"><span class="name">${h.icon} ${h.name}${h.optional ? `<span class="tag">bonus</span>` : ""}</span>
+          <span class="meta">${meta}</span></span>
+          <span class="tick"></span>
+        </button>`;
+      });
+
+      if (extra) {
+        const on = readOn(p, TRACKS.nt, k);
+        const i = on.length ? on[on.length - 1] : nextUnread(p, TRACKS.nt);
+        const done = on.length > 0;
+        const left = TRACKS.nt.items.length - readCount(p, TRACKS.nt);
+        html += `<button class="item optional ${done ? "done" : ""}" role="checkbox" aria-checked="${done}"
+                   data-act="toggle" data-p="${p}" data-id="nt" data-k="${k}">
+          <span class="txt"><span class="name">📜 Restanță NT: ${TRACKS.nt.label(i)}<span class="tag">bonus</span></span>
+          <span class="meta">${TRACKS.nt.title(i)} · mai sunt ${left}</span></span>
+          <span class="tick"></span>
+        </button>`;
+      }
+
+      html += `</article>`;
     });
 
-    return out;
+    html += `</div>`;
+    html += weekGrid(p);
+    html += readingSection(p);
+    if (p === "marian") html += backlogSection(p);
+    return html;
   }
 
-  PEOPLE.forEach(person => {
-    state[person] = normalize(loadLocal(person));
-  });
+  /* ---------------- grila săptămânii ---------------- */
+  function weekGrid(p) {
+    const t = today();
+    const mon = addDays(mondayOf(t), ui.week[p] * 7);
+    const days = [...Array(7)].map((_, i) => addDays(mon, i));
+    const pct = Math.round(weekPct(p, mon) * 100);
 
-  /* ------------------------------------------------------------------
-     UI
-  ------------------------------------------------------------------ */
-  const statusEl = document.getElementById("status");
+    let html = `
+      <div class="section-title"><h2>Săptămâna</h2><span class="hint">atinge o căsuță ca să bifezi</span></div>
+      <section class="card week">
+        <div class="wk-head">
+          <div class="range">${fmtShort(days[0])} – ${fmtShort(days[6])} <span class="tag">${pct}%</span></div>
+          <div class="nav2">
+            <button class="iconbtn" data-act="week" data-v="${p}" data-d="-1" ${addDays(mon, -1) < START ? "disabled" : ""} aria-label="Săptămâna anterioară">‹</button>
+            <button class="iconbtn" data-act="week" data-v="${p}" data-d="1" ${ui.week[p] >= 0 ? "disabled" : ""} aria-label="Săptămâna următoare">›</button>
+          </div>
+        </div>
+        <table class="grid"><thead><tr><th></th>
+          ${days.map(d => `<th class="${+d === +t ? "today" : ""}">${WDS[d.getDay()]}<span>${d.getDate()}</span></th>`).join("")}
+          <th></th></tr></thead><tbody>`;
 
-  function setStatus(text, type) {
-    statusEl.textContent = text;
-    statusEl.className = "status " + type;
-  }
-
-  function render(person) {
-    const container = document.getElementById(person + "Plan");
-
-    container.innerHTML = "";
-
-    plan.forEach((item, index) => {
-
-      const checked = !!state[person][key(index)];
-
-      const row = document.createElement("label");
-      row.className = "day " + (checked ? "done" : "");
-
-      const box = document.createElement("input");
-      box.type = "checkbox";
-      box.checked = checked;
-      box.dataset.person = person;
-      box.dataset.index = index;
-
-      const text = document.createElement("div");
-      text.innerHTML = `
-            <strong>${item[0]}</strong>
-            <div>${item[1]}</div>
-        `;
-
-      row.appendChild(box);
-      row.appendChild(text);
-
-      container.appendChild(row);
+    habitsFor(p).forEach(h => {
+      const dom = h.domain;
+      let doneW = 0, schedW = 0;
+      const cells = days.map(d => {
+        const k = dk(d);
+        const sched = scheduledOn(h, d);
+        const done = isDone(p, h, k);
+        if (done) doneW++;
+        if (sched && !h.optional) schedW++;
+        const future = d > t;
+        let cls = "cell";
+        if (future) cls += " future" + (sched ? " sched" : " off");
+        else if (done) cls += " done";
+        else if (!sched && !h.optional) cls += " off";
+        else if (h.optional || d >= t) cls += " sched";
+        else cls += " miss";
+        const clickable = !future && (sched || h.optional) && d >= START;
+        return `<td class="c d-${dom}"><button class="${cls}" ${clickable ? `data-act="toggle" data-p="${p}" data-id="${h.id}" data-k="${k}"` : "disabled"}
+          aria-label="${h.name} ${fmtDay(d)}"></button></td>`;
+      }).join("");
+      const score = h.target ? `${doneW}/${h.target}` : `${doneW}/${schedW}`;
+      html += `<tr class="d-${dom}"><td class="hname">${h.icon} ${h.name.replace("Citire Evanghelii + Fapte", "Citire")}</td>${cells}<td class="score">${score}</td></tr>`;
     });
 
-    updateProgress(person);
+    html += `</tbody></table></section>`;
+    return html;
   }
 
-  function updateProgress(person) {
+  /* ---------------- lectura ---------------- */
+  function readingSection(p) {
+    const t = TRACKS.ev;
+    const pace = readingPace(p);
+    const pct = pace.read / GOSPEL.length;
+    const nx = nextUnread(p, t);
+    const paceTxt = pace.read >= GOSPEL.length ? `<span class="pace ok">Plan terminat! 🎉</span>`
+      : pace.diff >= 0 ? `<span class="pace ok">✓ La zi${pace.diff > 0 ? ` (+${pace.diff} în avans)` : ""}</span>`
+      : `<span class="pace behind">${-pace.diff} ${pace.diff === -1 ? "capitol" : "capitole"} de recuperat</span>`;
 
-    const completed = Object.values(state[person])
-      .filter(Boolean)
-      .length;
+    let html = `
+      <div class="section-title"><h2>Evanghelii + Fapte</h2><span class="hint">1 capitol pe zi · ${fmtShort(START)} → ${fmtShort(planEnd)} ${planEnd.getFullYear()}</span></div>
+      <section class="card d-credinta" style="--c:var(--credinta)">
+        <div class="reading-top">
+          <div>
+            <div class="eyebrow">Progres</div>
+            <div class="serif" style="font-size:28px">${pace.read} <span style="color:var(--muted);font-size:18px">din ${GOSPEL.length} capitole</span></div>
+            <div class="bar"><i style="width:${pct * 100}%"></i></div>
+            ${paceTxt}
+          </div>
+          ${ring(pct, 84, 9, "var(--credinta)", Math.round(pct * 100) + "%", "")}
+        </div>
+        ${nx >= 0 ? `<div class="next-up"><span style="font-size:26px">📖</span>
+          <div><div class="eyebrow">Urmează</div><div class="big">${t.label(nx)}</div><div class="t">${t.title(nx)}</div></div></div>` : ""}`;
 
-    const percent = Math.round(
-      completed / plan.length * 100
-    );
+    let idx = 0;
+    BOOKS.forEach(([book, titles]) => {
+      const startI = idx;
+      const n = titles.length;
+      const readB = titles.filter((_, j) => isRead(p, t, startI + j)).length;
+      const openKey = p + book;
+      const open = ui.open[openKey] ?? (nx >= startI && nx < startI + n);
+      html += `<div class="book ${open ? "open" : ""}">
+        <button data-act="book" data-key="${openKey}" data-open="${open}">
+          <span class="bn">${book}</span>
+          <span class="mini"><i style="width:${readB / n * 100}%"></i></span>
+          <span class="bc">${readB}/${n}</span>
+          <span class="chev">›</span>
+        </button>
+        <div class="chapters">`;
+      titles.forEach((title, j) => {
+        const i = startI + j;
+        const v = state[p].ev[t.pre + i];
+        const sched = addDays(START, i);
+        html += `<button class="ch ${v ? "done" : ""} ${i === nx ? "current" : ""}" data-act="ch" data-p="${p}" data-t="ev" data-i="${i}">
+          <span class="n">${j + 1}</span><span>${title}</span>
+          <span class="when">${typeof v === "string" ? "✓ " + fmtShort(fromKey(v)) : fmtShort(sched)}</span>
+        </button>`;
+      });
+      html += `</div></div>`;
+      idx += n;
+    });
 
-    document.getElementById(
-      person + "Percent"
-    ).textContent = percent + "%";
-
-    document.getElementById(
-      person + "Bar"
-    ).style.width = percent + "%";
+    html += `</section>`;
+    return html;
   }
 
-  let currentUser = "marian";
+  function backlogSection(p) {
+    const t = TRACKS.nt;
+    const left = t.items.map((_, i) => i).filter(i => !isRead(p, t, i) || typeof state[p].days[t.pre + i] === "string");
+    const remaining = t.items.length - readCount(p, t);
+    const open = ui.open.ntBacklog ?? true;
+    let html = `
+      <div class="section-title"><h2>Restanțe Noul Testament</h2><span class="hint">din planul vechi · în ritmul tău</span></div>
+      <section class="card backlog d-credinta">
+        <div class="reading-top">
+          <div>
+            <div class="serif" style="font-size:24px">${remaining ? `Mai ai <b>${remaining}</b> capitole` : "Gata! Tot Noul Testament 🎉"}</div>
+            <div class="bar"><i style="width:${readCount(p, t) / t.items.length * 100}%;background:var(--credinta)"></i></div>
+            <span class="pace" style="color:var(--muted)">${readCount(p, t)}/${t.items.length} citite din planul vechi</span>
+          </div>
+        </div>
+        <div class="book ${open ? "open" : ""}">
+          <button data-act="book" data-key="ntBacklog" data-open="${open}">
+            <span class="bn">Capitole rămase</span><span class="bc">${remaining}</span><span class="chev">›</span>
+          </button>
+          <div class="chapters">
+            ${left.map(i => {
+              const v = state[p].days[t.pre + i];
+              return `<button class="ch ${v ? "done" : ""}" data-act="ch" data-p="${p}" data-t="nt" data-i="${i}">
+                <span class="n">${v ? "✓" : ""}</span><span><b>${t.label(i)}</b> · ${t.title(i)}</span>
+                ${typeof v === "string" ? `<span class="when">${fmtShort(fromKey(v))}</span>` : ""}
+              </button>`;
+            }).join("")}
+          </div>
+        </div>
+      </section>`;
+    return html;
+  }
 
-  function showPerson(person) {
+  /* ---------------- pagina comună ---------------- */
+  function homeView() {
+    const t = today();
+    const k = dk(t);
+    const togetherCount = Object.keys(state.marian.h).reduce((n, day) =>
+      n + HABITS.filter(h => h.church && state.marian.h[day]?.[h.id] && state.andreea.h[day]?.[h.id]).length, 0);
+    const schedIdx = diffDays(START, t);
+    const todayCh = schedIdx >= 0 && schedIdx < GOSPEL.length ? schedIdx : -1;
+
+    let html = `
+      <section class="hero" style="--accent:var(--andreea)">
+        <div>
+          <div class="eyebrow">${WD[t.getDay()]}, ${fmtDay(t)} ${t.getFullYear()}</div>
+          <h1>Marian <i>&amp;</i> Andreea</h1>
+          <p>Doi oameni, un plan. Bifăm în fiecare zi ce ne-am propus și ne ținem unul pe altul în ritm.</p>
+          <div class="chips">
+            <span class="chip">⛪ Împreună la biserică: <b>${togetherCount}</b></span>
+            ${todayCh >= 0 ? `<span class="chip">📖 Azi după plan: <b>${TRACKS.ev.label(todayCh)}</b></span>` : ""}
+          </div>
+        </div>
+      </section>
+
+      <div class="duo">`;
 
     PEOPLE.forEach(p => {
-      document
-        .getElementById("card-" + p)
-        .classList.toggle("active", p === person);
+      const s = dayScore(p, t) || { done: 0, total: 0 };
+      const items = required(p, t);
+      const st = streak(p);
+      html += `<a class="card pcard ${p}" href="#/${p}">
+        <div class="row">
+          ${ring(s.total ? s.done / s.total : 0, 76, 8, `var(--${p})`, `${s.done}/${s.total}`, "")}
+          <div><h3>${NAMES[p]}</h3><div style="color:var(--muted);font-size:14px">🔥 ${st} ${st === 1 ? "zi" : "zile"} la rând · ${Math.round(weekPct(p, mondayOf(t)) * 100)}% săpt.</div></div>
+          <span class="go">Deschide →</span>
+        </div>
+        <div class="left">
+          ${s.total && s.done === s.total ? `<span class="alldone">Totul bifat azi! ✨</span>` :
+            items.map(h => `<span class="${isDone(p, h, k) ? "ok" : ""}">${h.icon} ${h.name.replace("Citire Evanghelii + Fapte", "Citire").replace("Biserică — ", "Biserică ")}</span>`).join("")}
+        </div>
+      </a>`;
     });
+    html += `</div>`;
 
-    currentUser = person;
+    // biserica
+    const mon = addDays(mondayOf(t), ui.week.home * 7);
+    const services = [];
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(mon, i);
+      HABITS.filter(h => h.church && scheduledOn(h, d)).forEach(h => services.push({ h, d }));
+    }
+    // pune duminica dimineața înaintea serii
+    html += `
+      <div class="section-title"><h2>⛪ Biserica, împreună</h2><span class="hint">marți, joi, duminică dimineața și seara</span></div>
+      <section class="card church">
+        <div class="wk-head">
+          <div class="range">${fmtShort(mon)} – ${fmtShort(addDays(mon, 6))}</div>
+          <div class="nav2">
+            <button class="iconbtn" data-act="week" data-v="home" data-d="-1" ${addDays(mon, -1) < START ? "disabled" : ""} aria-label="Săptămâna anterioară">‹</button>
+            <button class="iconbtn" data-act="week" data-v="home" data-d="1" ${ui.week.home >= 0 ? "disabled" : ""} aria-label="Săptămâna următoare">›</button>
+          </div>
+        </div>`;
+    if (!services.length) html += `<div class="rest" style="color:var(--muted)">Planul începe pe ${fmtDay(START)}.</div>`;
+    services.forEach(({ h, d }) => {
+      const kk = dk(d);
+      const m = !!state.marian.h[kk]?.[h.id], a = !!state.andreea.h[kk]?.[h.id];
+      const future = d > t;
+      const label = h.id === "bis_dd" ? "Duminică dimineața" : h.id === "bis_ds" ? "Duminică seara" : WD[d.getDay()][0].toUpperCase() + WD[d.getDay()].slice(1);
+      html += `<div class="svc ${m && a ? "both" : ""}">
+        <div class="when">${h.icon} ${label}
+          <small>${fmtDay(d)}${m && a ? ` · <span class="both">împreună ❤</span>` : future ? "" : (m || a) ? ` · doar ${m ? "Marian" : "Andreea"}` : ""}</small></div>
+        <button class="who ${m ? "on" : ""}" ${future ? "disabled" : `data-act="toggle" data-p="marian" data-id="${h.id}" data-k="${kk}"`} title="Marian" aria-pressed="${m}">M</button>
+        <button class="who a ${a ? "on" : ""}" ${future ? "disabled" : `data-act="toggle" data-p="andreea" data-id="${h.id}" data-k="${kk}"`} title="Andreea" aria-pressed="${a}">A</button>
+      </div>`;
+    });
+    html += `</section>`;
 
-    document.getElementById("nextUser").textContent =
-      person === "marian" ? "Andreea" : "Marian";
+    // citire comparativ
+    html += `
+      <div class="section-title"><h2>📖 Evanghelii + Fapte</h2><span class="hint">${GOSPEL.length} capitole, 1 pe zi, până pe ${fmtDay(planEnd)}</span></div>
+      <section class="card vs">
+        ${PEOPLE.map(p => {
+          const pace = readingPace(p);
+          return `<div class="who-row"><span>${NAMES[p]}</span>
+            <div class="bar"><i style="width:${pace.read / GOSPEL.length * 100}%;background:var(--${p})"></i></div>
+            <b>${pace.read}/${GOSPEL.length}</b></div>`;
+        }).join("")}
+        ${todayCh >= 0 ? `<div class="next-up" style="margin-top:4px"><span style="font-size:26px">📖</span>
+          <div><div class="eyebrow">Capitolul zilei</div><div class="big">${TRACKS.ev.label(todayCh)}</div><div class="t">${TRACKS.ev.title(todayCh)}</div></div></div>` : ""}
+      </section>`;
+
+    // obiceiuri comune
+    const shared = HABITS.filter(h => h.people.length === 2 && !h.church && h.id !== "citire");
+    const days = [...Array(7)].map((_, i) => addDays(mondayOf(t), i));
+    html += `
+      <div class="section-title"><h2>🤝 Ce facem amândoi</h2><span class="hint">săptămâna asta</span></div>
+      <section class="card week"><table class="grid"><thead><tr><th></th>
+        ${days.map(d => `<th class="${+d === +t ? "today" : ""}">${WDS[d.getDay()]}<span>${d.getDate()}</span></th>`).join("")}
+      </tr></thead><tbody>`;
+    shared.forEach(h => {
+      PEOPLE.forEach(p => {
+        html += `<tr class="d-${h.domain}"><td class="hname">${h.icon} ${h.name} <small style="color:var(--${p})">${NAMES[p][0]}</small></td>
+          ${days.map(d => {
+            const kk = dk(d), sched = scheduledOn(h, d), done = isDone(p, h, kk), fut = d > t;
+            const cls = fut ? "cell future" + (sched ? " sched" : " off") : done ? "cell done" : !sched ? "cell off" : +d === +t ? "cell sched" : "cell miss";
+            return `<td class="c d-${h.domain}"><button class="${cls}" ${!fut && sched ? `data-act="toggle" data-p="${p}" data-id="${h.id}" data-k="${kk}"` : "disabled"} aria-label="${h.name} ${NAMES[p]} ${fmtDay(d)}"></button></td>`;
+          }).join("")}</tr>`;
+      });
+    });
+    html += `</tbody></table></section>`;
+
+    html += `<p class="verse">„Nicio pedeapsă, deocamdată, nu pare o pricină de bucurie… dar mai pe urmă aduce celor ce au trecut prin școala ei roada dătătoare de pace a neprihănirii.” — Evrei 12:11</p>`;
+    return html;
   }
 
-  document
-    .getElementById("switchBtn")
-    .addEventListener("click", () => {
-      showPerson(currentUser === "marian" ? "andreea" : "marian");
-    });
-
-  showPerson("marian");
-
-  /* ------------------------------------------------------------------
-     FIRESTORE
-  ------------------------------------------------------------------ */
-  let db = null;
-
-  const docRef = person => doc(db, COLLECTION, person);
-
-  async function connect() {
-
-    if (!FIREBASE_CONFIG.projectId) {
-      setStatus("Salvare locala (Firebase neconfigurat)", "local");
-      return;
-    }
-
-    try {
-      const app = initializeApp(FIREBASE_CONFIG);
-      db = getFirestore(app);
-    } catch (err) {
-      console.error(err);
-      setStatus("Eroare Firebase - salvare locala", "error");
-      db = null;
-      return;
-    }
-
-    setStatus("Se sincronizeaza...", "local");
-
-    PEOPLE.forEach(person => {
-
-      let firstSnapshot = true;
-
-      onSnapshot(
-        docRef(person),
-
-        async snap => {
-          const remote = normalize(snap.data()?.days);
-
-          // La prima incarcare, daca in cloud nu e nimic dar local exista
-          // bifari vechi, le urcam ca sa nu se piarda progresul.
-          if (firstSnapshot) {
-            firstSnapshot = false;
-
-            const localCount = Object.keys(state[person]).length;
-
-            if (localCount > 0 && Object.keys(remote).length === 0) {
-              await push(person, state[person]);
-              setStatus("Sincronizat online", "online");
-              return;
-            }
-          }
-
-          state[person] = remote;
-          saveLocal(person);
-          render(person);
-
-          setStatus("Sincronizat online", "online");
-        },
-
-        err => {
-          console.error(err);
-          setStatus("Offline - salvat local", "error");
-        }
-      );
-    });
+  /* ---------------- randare + rutare ---------------- */
+  function render() {
+    const scroll = window.scrollY;
+    document.body.className = "v-" + ui.view;
+    document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === ui.view));
+    app.innerHTML = ui.view === "home" ? homeView() : personView(ui.view);
+    window.scrollTo(0, scroll);
   }
 
-  async function push(person, days, replace = false) {
-
-    if (!db) {
-      return;
-    }
-
-    const payload = { days, updatedAt: Date.now() };
-
-    try {
-      if (replace) {
-        await setDoc(docRef(person), payload);
-      } else {
-        await setDoc(docRef(person), payload, { merge: true });
-      }
-
-      setStatus("Sincronizat online", "online");
-    } catch (err) {
-      console.error(err);
-      setStatus("Offline - salvat local", "error");
-    }
+  function route() {
+    const v = location.hash.replace(/^#\/?/, "");
+    const next = PEOPLE.includes(v) ? v : "home";
+    const changed = next !== ui.view;
+    ui.view = next;
+    render();
+    if (changed) window.scrollTo(0, 0);
   }
+  window.addEventListener("hashchange", route);
 
-  /* ------------------------------------------------------------------
-     EVENIMENTE
-  ------------------------------------------------------------------ */
-  document.addEventListener("change", e => {
+  app.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b || b.disabled) return;
+    const act = b.dataset.act;
 
-    if (e.target.type !== "checkbox") {
-      return;
+    if (act === "toggle") {
+      toggleItem(b.dataset.p, b.dataset.id, b.dataset.k);
+      if (b.classList.contains("item") || b.classList.contains("who")) pop(e);
+    } else if (act === "day") {
+      const p = ui.view;
+      const nd = addDays(ui.date[p], +b.dataset.d);
+      if (nd <= today() && nd >= START) ui.date[p] = nd;
+      render();
+    } else if (act === "today") {
+      ui.date[ui.view] = today(); render();
+    } else if (act === "week") {
+      ui.week[b.dataset.v] = Math.min(0, ui.week[b.dataset.v] + +b.dataset.d); render();
+    } else if (act === "book") {
+      ui.open[b.dataset.key] = b.dataset.open !== "true"; render();
+    } else if (act === "ch") {
+      const { p, t, i } = b.dataset;
+      const tr = TRACKS[t];
+      const cur = state[p][tr.field][tr.pre + i];
+      setRead(p, t, +i, cur ? false : dk(today()));
+      render();
     }
-
-    const person = e.target.dataset.person;
-    const index = e.target.dataset.index;
-    const checked = e.target.checked;
-
-    if (checked) {
-      state[person][key(index)] = true;
-    } else {
-      delete state[person][key(index)];
-    }
-
-    saveLocal(person);
-
-    e.target.closest(".day")
-      .classList.toggle("done", checked);
-
-    updateProgress(person);
-
-    // In Firestore stergem campul punand false (merge nu poate sterge chei),
-    // iar la citire "normalize" ignora valorile false.
-    push(person, { [key(index)]: checked ? true : false });
   });
 
-  document
-    .getElementById("resetBtn")
-    .addEventListener("click", async () => {
+  /* ---------------- mici bucurii ---------------- */
+  let toastTimer;
+  function celebrate(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    const emo = ["✨", "🔥", "🎉", "💛", "⭐"];
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement("span");
+      s.className = "burst";
+      s.textContent = emo[i % emo.length];
+      s.style.left = window.innerWidth / 2 + "px";
+      s.style.top = window.innerHeight * .55 + "px";
+      const a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 160;
+      s.style.setProperty("--dx", Math.cos(a) * r + "px");
+      s.style.setProperty("--dy", Math.sin(a) * r - 80 + "px");
+      s.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1100);
+    }
+  }
+  function pop(e) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const s = document.createElement("span");
+    s.className = "burst";
+    s.textContent = "✓";
+    s.style.cssText += `left:${e.clientX}px;top:${e.clientY}px;font-weight:700;color:var(--accent)`;
+    s.style.setProperty("--dx", "0px"); s.style.setProperty("--dy", "-40px"); s.style.setProperty("--r", "0deg");
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1000);
+  }
 
-      if (!confirm("Resetare progres pentru Marian si Andreea?")) {
-        return;
-      }
+  let lastToday = today();
+  // la miezul nopții sau când revii în aplicație, „azi” se actualizează
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    if (+today() !== +lastToday) {
+      PEOPLE.forEach(p => { ui.date[p] = today(); });
+      lastToday = today();
+    }
+    render();
+  });
 
-      for (const person of PEOPLE) {
-        state[person] = {};
-        saveLocal(person);
-        render(person);
-        await push(person, {}, true);
-      }
-    });
-
-  /* ------------------------------------------------------------------
-     PORNIRE
-  ------------------------------------------------------------------ */
-  PEOPLE.forEach(render);
+  route();
   connect();
 </script>
-
 </body>
 </html>
