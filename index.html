@@ -953,7 +953,7 @@
   const siteStamp = async () => {
     try {
       const res = await fetch("./index.html", { method: "HEAD", cache: "no-store" });
-      return res.ok ? (res.headers.get("etag") || res.headers.get("last-modified")) : null;
+      return res.ok ? (res.headers.get("last-modified") || (res.headers.get("etag") || "").replace(/^W\//, "")) || null : null;
     } catch { return null; }
   };
   let loadedStamp = null;
