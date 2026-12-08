@@ -21,8 +21,8 @@ trei taburi: **Ziua** (bifezi pe zile, cu bandă de calendar), **Săptămâna**
 ## Date-uri
 
 Pagina `#/date-uri`: amintirile (grupate pe luni, cu căutare, adăugare, editare
-la atingere) și lista de idei („Am făcut-o” mută ideea la amintiri cu data de
-azi). Sunt comune și stau în `planner/marian`, câmpul `shared`
+la atingere) și lista de idei („Am făcut-o” cere titlul și data, apoi mută ideea
+la amintiri). Sunt comune și stau în `planner/marian`, câmpul `shared`
 (`shared.dates`, `shared.ideas`), ca să nu fie nevoie de reguli Firestore noi.
 Lista nu e în cod, doar în baza de date.
 

@@ -1633,9 +1633,19 @@
           <label class="fl">Idee nouă<input name="t" required maxlength="140" placeholder="ex. picnic la Ciric" autocomplete="off"></label>
           <button class="primary" type="submit">Adaugă</button>
         </form>
-        <p class="tabhint">Când o faceți, apasă „Am făcut-o” și se mută la Amintiri, cu data de azi.</p>
+        <p class="tabhint">Când o faceți, apasă „Am făcut-o”: poți schimba titlul și data, apoi se mută la Amintiri.</p>
         <div class="ideas">`;
       ideas.forEach(x => {
+        if (ui.doneIdea === x.id) {
+          html += `<form class="card dedit" data-form="idea-done" data-id="${x.id}">
+            <div class="eyebrow">Mută la amintiri</div>
+            <label class="fl">Ce ați făcut<input name="t" required maxlength="140" value="${esc(x.t)}"></label>
+            <label class="fl">Când<input name="d" type="date" required value="${keyToIso(dk(today()))}" max="${keyToIso(dk(today()))}"></label>
+            <div class="frow end"><button type="button" class="ghost" data-act="icancel">Renunță</button>
+              <button class="primary" type="submit">Salvează la amintiri</button></div>
+          </form>`;
+          return;
+        }
         html += `<div class="idea">
           <span class="itext">${esc(x.t)}</span>
           <button class="done-btn" data-act="idone" data-id="${x.id}">Am făcut-o</button>
@@ -1674,6 +1684,11 @@
     } else if (f.dataset.form === "edit-date") {
       ui.editDate = null;
       writeShared("dates", f.dataset.id, { d: isoToKey(f.d.value), t });
+    } else if (f.dataset.form === "idea-done") {
+      ui.doneIdea = null;
+      writeShared("dates", newId(), { d: isoToKey(f.d.value), t });
+      writeShared("ideas", f.dataset.id, null);
+      celebrate("Mutat la Amintiri");
     } else if (f.dataset.form === "add-idea") {
       writeShared("ideas", newId(), { t, o: Date.now() });
     }
@@ -1684,7 +1699,7 @@
   });
 
   function datesClick(act, b) {
-    if (act === "dtab") { ui.dtab = b.dataset.tab; ui.editDate = null; render(); return true; }
+    if (act === "dtab") { ui.dtab = b.dataset.tab; ui.editDate = null; ui.doneIdea = null; render(); return true; }
     if (act === "dedit") { ui.editDate = b.dataset.id; render(); return true; }
     if (act === "dcancel") { ui.editDate = null; render(); return true; }
     if (act === "ddelete") {
@@ -1696,14 +1711,12 @@
       return true;
     }
     if (act === "idone") {
-      const idea = shared.ideas[b.dataset.id];
-      if (idea) {
-        writeShared("dates", newId(), { d: dk(today()), t: idea.t });
-        writeShared("ideas", b.dataset.id, null);
-        celebrate("Mutat la Amintiri");
-      }
+      ui.doneIdea = b.dataset.id; render();
+      const inp = document.querySelector('form[data-form="idea-done"] input[name="t"]');
+      if (inp) inp.scrollIntoView({ block: "center" });
       return true;
     }
+    if (act === "icancel") { ui.doneIdea = null; render(); return true; }
     return false;
   }
 
