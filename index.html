@@ -273,9 +273,22 @@
     .cell.done::before { content: "✓"; font-weight: 700; }
     .cell.miss { background: color-mix(in srgb, var(--c) 8%, var(--bg)); }
     .cell.miss::before { content: "·"; font-size: 20px; color: color-mix(in srgb, var(--c) 60%, var(--muted)); }
+    .cell.opt { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
     .cell.off { background: transparent; cursor: default; }
     .cell.off::before { content: "–"; opacity: .35; }
     .cell.future { opacity: .45; cursor: default; }
+    @media (max-width: 600px) {
+      /* pe telefon: numele obiceiului pe un rând, cele 7 zile dedesubt */
+      .week { overflow: visible; padding: 16px; }
+      table.grid, .grid thead, .grid tbody { display: block; min-width: 0; }
+      .grid tr { display: grid; grid-template-columns: repeat(7, 1fr) 40px; align-items: center; gap: 2px; padding: 6px 0; }
+      .grid tbody tr { border-top: 1px solid var(--line); }
+      .grid th:first-child { display: none; }
+      .grid td.hname { grid-column: 1 / -1; padding: 0 0 4px; }
+      .grid td.c, .grid th { display: block; padding: 0; text-align: center; }
+      .grid td.score { padding: 0; text-align: right; }
+      .cell { width: 100%; max-width: 38px; height: 34px; }
+    }
     .grid td.score { font-size: 13px; font-weight: 700; color: var(--muted); padding-left: 8px; white-space: nowrap; }
 
     /* ---------------- reading ---------------- */
@@ -366,6 +379,80 @@
       font-family: Fraunces, serif; font-style: italic; font-size: 17px; max-width: 56ch; margin: 0 auto;
     }
 
+    /* ---------------- pagina personală ---------------- */
+    .phead { display: flex; align-items: center; gap: 16px; margin: 22px 2px 16px; }
+    .phead h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1; }
+    .phead h1 i { color: var(--accent); }
+    .stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; color: var(--muted); font-size: 13px; }
+    .stats b { color: var(--text); }
+
+    .tabs {
+      position: sticky; top: 69px; z-index: 15;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
+      background: var(--bg2); border-radius: 16px; margin-bottom: 18px;
+      box-shadow: 0 6px 20px -12px rgba(0,0,0,.25);
+    }
+    .tabs button {
+      border: none; background: transparent; padding: 11px 6px; border-radius: 12px;
+      font-weight: 600; font-size: 14px; color: var(--muted); position: relative; transition: .2s;
+    }
+    .tabs button.on { background: var(--card); color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .badge {
+      font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: var(--alim);
+      border-radius: 999px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px;
+    }
+    .tabhint { color: var(--muted); font-size: 14px; margin: 0 4px 12px; }
+
+    .strip { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+    .strip .days { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .iconbtn.sm { width: 32px; height: 32px; font-size: 16px; flex: none; }
+    .sday {
+      border: none; background: var(--card); border-radius: 14px; padding: 7px 0 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      border: 1px solid var(--line); transition: .15s; min-width: 0;
+    }
+    .sday small { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .sday .num { height: 34px; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+    .sday .ring-wrap .lbl b { font-family: Inter, sans-serif; font-size: 13px; }
+    .sday.today small { color: var(--accent); }
+    .sday.today small::after { content: " •"; }
+    .sday.sel { background: var(--accent); border-color: var(--accent); }
+    .sday.sel small, .sday.sel .lbl b { color: #fff; }
+    .sday.sel .ring-bg { stroke: rgba(255,255,255,.3); }
+    .sday.full:not(.sel) { background: var(--accent-soft); border-color: transparent; }
+    .sday:disabled { opacity: .4; cursor: default; background: transparent; }
+    .sday:not(:disabled):not(.sel):hover { border-color: var(--accent); }
+
+    .dayhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 4px 14px; }
+    .dayhead h2 { font-size: 24px; }
+    .dayhead h2::first-letter { text-transform: uppercase; }
+    .dayhead .sub { color: var(--muted); font-size: 14px; font-weight: 500; }
+
+    .restcard {
+      grid-column: 1 / -1; display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 16px; border: 1px dashed var(--line); color: var(--muted); font-size: 14px;
+    }
+    .restcard .dicon { width: 34px; height: 34px; font-size: 17px; border-radius: 11px; }
+    .restcard b { color: var(--text); }
+
+    .readlink {
+      align-self: flex-start; font-size: 13px; font-weight: 600; color: var(--c); text-decoration: none;
+      padding: 2px 6px; margin-top: -4px;
+    }
+    .readlink:hover { text-decoration: underline; }
+    .readbtn {
+      flex: none; text-decoration: none; font-weight: 700; font-size: 14px; color: #fff;
+      background: var(--credinta); padding: 10px 14px; border-radius: 999px;
+    }
+
+    @media (max-width: 760px) {
+      .tabs { top: 61px; }
+      .strip { margin: 0 -6px 14px; gap: 2px; }
+      .strip .days { gap: 3px; }
+      .iconbtn.sm { width: 26px; height: 26px; border: none; background: transparent; }
+      .dayhead h2 { font-size: 21px; }
+    }
+
     /* ---------------- toast ---------------- */
     #toast {
       position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 50;
@@ -394,7 +481,7 @@
 <header class="top">
   <div class="brand">Planner <em>M &amp; A</em></div>
   <nav class="nav" id="nav">
-    <a href="#/" data-v="home">🤍 Împreună</a>
+    <a href="#/" data-v="home">🏠 Acasă</a>
     <a href="#/marian" data-v="marian"><span class="dot" style="background:var(--marian)"></span>Marian</a>
     <a href="#/andreea" data-v="andreea"><span class="dot" style="background:var(--andreea)"></span>Andreea</a>
   </nav>
@@ -452,7 +539,7 @@
     { id: "nofast",  domain: "alim",     name: "Fără fast food",          icon: "🍔", people: ["marian", "andreea"], days: null },
     { id: "nocafe",  domain: "alim",     name: "Fără cafeină",            icon: "☕", people: ["andreea"], days: null, meta: "bifează seara, la final de zi" },
     { id: "nochoc",  domain: "alim",     name: "Fără ciocolată",          icon: "🍫", people: ["andreea"], days: null },
-    { id: "vioara",  domain: "muzica",   name: "Repetat vioara",          icon: "🎻", people: ["marian", "andreea"], days: [4, 5, 6, 0] }
+    { id: "vioara",  domain: "muzica",   name: "Repetat vioara",          icon: "🎻", people: ["andreea"], days: [4, 5, 6, 0], anyDay: true }
   ];
 
   /* ------------------------------------------------------------------
@@ -888,6 +975,7 @@
     view: "home",
     date: { marian: today(), andreea: today() },
     week: { marian: 0, andreea: 0, home: 0 },
+    tab: { marian: "zi", andreea: "zi" },
     open: {}
   };
 
@@ -917,69 +1005,116 @@
   }
 
   /* ---------------- pagina unei persoane ---------------- */
+  const TABS = [
+    { id: "zi",        label: "Ziua",      icon: "✓" },
+    { id: "saptamana", label: "Săptămâna", icon: "📅" },
+    { id: "citire",    label: "Citire",    icon: "📖" }
+  ];
+
   function personView(p) {
-    const other = PEOPLE.find(x => x !== p);
+    const t = today();
+    const sToday = dayScore(p, t) || { done: 0, total: 0 };
+    const st = streak(p);
+    const wk = Math.round(weekPct(p, mondayOf(t)) * 100);
+    const pace = readingPace(p);
+    const tab = ui.tab[p];
+    // capitolul de azi nu e încă „restanță”
+    const behind = pace.diff < -1 && pace.read < GOSPEL.length ? -pace.diff - 1 : 0;
+
+    let html = `
+      <section class="phead">
+        ${ring(sToday.total ? sToday.done / sToday.total : 0, 72, 8, `var(--${p})`, `${sToday.done}/${sToday.total}`, "azi")}
+        <div class="pinfo">
+          <h1>${NAMES[p]}<i>.</i></h1>
+          <div class="stats">
+            <span title="zile la rând cu tot bifat">🔥 <b>${st}</b> ${st === 1 ? "zi" : "zile"} la rând</span>
+            <span title="cât ai bifat săptămâna asta">📅 <b>${wk}%</b> săpt.</span>
+            <span title="capitole citite">📖 <b>${pace.read}</b>/${GOSPEL.length}</span>
+          </div>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        ${TABS.map(x => `<button role="tab" aria-selected="${x.id === tab}" class="${x.id === tab ? "on" : ""}" data-act="tab" data-tab="${x.id}">
+          <span>${x.icon}</span> ${x.label}${x.id === "citire" && behind ? `<i class="badge">${behind}</i>` : ""}</button>`).join("")}
+      </nav>`;
+
+    if (tab === "zi") html += dayTab(p);
+    else if (tab === "saptamana") html += weekGrid(p);
+    else html += readingSection(p) + (p === "marian" ? backlogSection(p) : "");
+    return html;
+  }
+
+  /* bandă cu zilele săptămânii: atingi o zi ca s-o deschizi */
+  function weekStrip(p) {
+    const t = today();
+    const sel = ui.date[p];
+    const mon = mondayOf(sel);
+    const prevOk = addDays(mon, -1) >= START;
+    const nextOk = addDays(mon, 7) <= t;
+    let html = `<div class="strip">
+      <button class="iconbtn sm" data-act="stripweek" data-d="-1" ${prevOk ? "" : "disabled"} aria-label="Săptămâna trecută">‹</button>
+      <div class="days">`;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(mon, i);
+      const s = dayScore(p, d);
+      const pct = s ? s.done / s.total : 0;
+      const fut = d > t, pre = d < START;
+      const cls = ["sday", +d === +sel ? "sel" : "", +d === +t ? "today" : "", s && s.done === s.total ? "full" : ""].join(" ");
+      html += `<button class="${cls}" ${fut || pre ? "disabled" : `data-act="pick" data-k="${dk(d)}"`} aria-label="${WD[d.getDay()]} ${fmtDay(d)}">
+        <small>${WDS[d.getDay()]}</small>
+        ${fut || pre || !s ? `<span class="num">${d.getDate()}</span>`
+          : ring(pct, 34, 3.5, +d === +sel ? "#fff" : `var(--${p})`, d.getDate(), "")}
+      </button>`;
+    }
+    html += `</div>
+      <button class="iconbtn sm" data-act="stripweek" data-d="1" ${nextOk ? "" : "disabled"} aria-label="Săptămâna următoare">›</button>
+    </div>`;
+    return html;
+  }
+
+  function dayTab(p) {
     const t = today();
     const d = ui.date[p];
     const k = dk(d);
     const isToday = +d === +t;
-    const sTodayRaw = dayScore(p, t);
-    const sToday = sTodayRaw || { done: 0, total: 0 };
-    const st = streak(p);
-    const wk = Math.round(weekPct(p, mondayOf(t)) * 100);
-    const pace = readingPace(p);
-    const color = `var(--${p})`;
+    const s = dayScore(p, d);
+    const left = s ? s.total - s.done : 0;
 
-    let html = `
-      <section class="hero">
+    let html = weekStrip(p) + `
+      <div class="dayhead">
         <div>
-          <div class="eyebrow">Planul de disciplină al ${p === "marian" ? "lui" : "ei"}</div>
-          <h1>${NAMES[p]}<i>.</i></h1>
-          <p>${p === "marian"
-            ? "Credincios în cele mici: Cuvântul, biserica, sala și mișcarea, fără fast food."
-            : "Credincioasă în cele mici: Cuvântul, biserica, mișcarea și obiceiuri bune la masă."}</p>
-          <div class="chips">
-            <span class="chip">🔥 <b>${st}</b> ${st === 1 ? "zi" : "zile"} la rând</span>
-            <span class="chip">📅 <b>${wk}%</b> săptămâna asta</span>
-            <span class="chip">📖 <b>${pace.read}</b>/${GOSPEL.length} capitole</span>
-          </div>
-        </div>
-        ${ring(sToday.total ? sToday.done / sToday.total : 0, 132, 12, color,
-              `${sToday.done}/${sToday.total}`, "azi")}
-      </section>
-
-      <div class="daybar">
-        <button class="iconbtn" data-act="day" data-d="-1" ${d <= START ? "disabled" : ""} aria-label="Ziua anterioară">‹</button>
-        <div style="flex:1;text-align:center">
           <h2>${isToday ? "Azi" : WD[d.getDay()]}, ${fmtDay(d)}</h2>
-          <div class="sub">${isToday ? WD[d.getDay()] : "bifezi pentru o zi trecută"}</div>
+          <div class="sub">${!s ? "Nimic programat" : left === 0 ? "Totul bifat ✨" : `Mai ${left === 1 ? "ai un lucru" : `ai ${left} lucruri`} de bifat`}</div>
         </div>
-        ${isToday ? "" : `<button class="todaybtn" data-act="today">Azi</button>`}
-        <button class="iconbtn" data-act="day" data-d="1" ${isToday ? "disabled" : ""} aria-label="Ziua următoare">›</button>
+        ${isToday ? "" : `<button class="todaybtn" data-act="today">↩ Înapoi la azi</button>`}
       </div>
-
       <div class="domains">`;
 
+    const cards = [];
     DOMAINS.forEach(dom => {
       const hs = habitsFor(p).filter(h => h.domain === dom.id);
       if (!hs.length) return;
-      const active = hs.filter(h => scheduledOn(h, d));
-      const req = active.filter(h => !h.optional);
+      // anyDay: obligatoriu doar în zilele lui, dar se poate bifa ca bonus și în altă zi
+      const active = hs.filter(h => scheduledOn(h, d) || (h.anyDay && d >= START));
+      const req = active.filter(h => !h.optional && scheduledOn(h, d));
       const doneN = req.filter(h => isDone(p, h, k)).length;
       const complete = req.length && doneN === req.length;
       const extra = p === "marian" && dom.id === "credinta" && nextUnread(p, TRACKS.nt) >= 0;
 
-      html += `<article class="card domain d-${dom.id} ${complete ? "complete" : ""}">
+      if (!active.length && !extra) {
+        const nx = hs.map(h => nextScheduled(h, d)).filter(Boolean)[0];
+        cards.push({ rest: true, html: `<div class="restcard d-${dom.id}"><span class="dicon">${dom.icon}</span>
+          <span><b>${dom.name}</b> — liber azi${nx ? `, următoarea: ${nx}` : ""}</span></div>` });
+        return;
+      }
+
+      let c = `<article class="card domain d-${dom.id} ${complete ? "complete" : ""}">
         <header>
           <div class="dicon">${dom.icon}</div>
           <h3>${dom.name}</h3>
           ${req.length ? `<span class="count">${doneN}/${req.length}</span>` : ""}
         </header>`;
-
-      if (!active.length && !extra) {
-        const nx = hs.map(h => nextScheduled(h, d)).filter(Boolean)[0];
-        html += `<div class="rest">Liber azi${nx ? ` — următoarea dată: <b>${nx}</b>` : ""} ✨</div>`;
-      }
 
       active.forEach(h => {
         const done = isDone(p, h, k);
@@ -989,43 +1124,65 @@
           const i = on.length ? on[on.length - 1] : nextUnread(p, TRACKS.ev);
           meta = i >= 0 ? `<b>${TRACKS.ev.label(i)}</b> · ${TRACKS.ev.title(i)}` : "Plan terminat! 🎉";
         }
-        if (h.church && state[other].h[k]?.[h.id]) {
-          meta = done ? `<span class="together">împreună cu ${NAMES[other]} ❤</span>`
-                      : `${NAMES[other]} a bifat deja`;
-        }
         if (h.target) {
           const n = weekCount(p, h.id, mondayOf(d));
           meta = `obiectiv ${h.target}×/săptămână · <b>${n}/${h.target}</b>${n >= h.target ? " 💪" : ""}`;
         }
-        html += `<button class="item ${done ? "done" : ""} ${h.optional ? "optional" : ""}"
-                   role="checkbox" aria-checked="${done}" data-act="toggle" data-p="${p}" data-id="${h.id}" data-k="${k}">
-          <span class="txt"><span class="name">${h.icon} ${h.name}${h.optional ? `<span class="tag">bonus</span>` : ""}</span>
-          <span class="meta">${meta}</span></span>
-          <span class="tick"></span>
-        </button>`;
+        const bonusDay = h.anyDay && !scheduledOn(h, d);
+        if (bonusDay) meta = `zi în plus — programat ${daysLabel(h)}`;
+        c += itemBtn(p, h.id, k, done, `${h.icon} ${h.name}`, meta, h.optional || bonusDay);
+        if (h.id === "citire") {
+          const on = readOn(p, TRACKS.ev, k);
+          const i = on.length ? on[on.length - 1] : nextUnread(p, TRACKS.ev);
+          if (i >= 0) c += readLink("ev", i);
+        }
       });
 
       if (extra) {
         const on = readOn(p, TRACKS.nt, k);
         const i = on.length ? on[on.length - 1] : nextUnread(p, TRACKS.nt);
-        const done = on.length > 0;
-        const left = TRACKS.nt.items.length - readCount(p, TRACKS.nt);
-        html += `<button class="item optional ${done ? "done" : ""}" role="checkbox" aria-checked="${done}"
-                   data-act="toggle" data-p="${p}" data-id="nt" data-k="${k}">
-          <span class="txt"><span class="name">📜 Restanță NT: ${TRACKS.nt.label(i)}<span class="tag">bonus</span></span>
-          <span class="meta">${TRACKS.nt.title(i)} · mai sunt ${left}</span></span>
-          <span class="tick"></span>
-        </button>`;
+        const left2 = TRACKS.nt.items.length - readCount(p, TRACKS.nt);
+        c += itemBtn(p, "nt", k, on.length > 0, `📜 Restanță NT: ${TRACKS.nt.label(i)}`,
+                     `${TRACKS.nt.title(i)} · mai sunt ${left2}`, true);
+        c += readLink("nt", i);
       }
-
-      html += `</article>`;
+      c += `</article>`;
+      cards.push({ rest: false, complete: complete || !req.length, html: c });
     });
 
-    html += `</div>`;
-    html += weekGrid(p);
-    html += readingSection(p);
-    if (p === "marian") html += backlogSection(p);
+    // întâi ce mai e de făcut, apoi ce e gata, la final domeniile libere azi
+    const order = x => x.rest ? 2 : x.complete ? 1 : 0;
+    cards.sort((a, b) => order(a) - order(b));
+    html += cards.map(x => x.html).join("") + `</div>`;
     return html;
+  }
+
+  function itemBtn(p, id, k, done, name, meta, optional) {
+    return `<button class="item ${done ? "done" : ""} ${optional ? "optional" : ""}" role="checkbox" aria-checked="${done}"
+      data-act="toggle" data-p="${p}" data-id="${id}" data-k="${k}">
+      <span class="txt"><span class="name">${name}${optional ? `<span class="tag">bonus</span>` : ""}</span>
+      <span class="meta">${meta}</span></span>
+      <span class="tick"></span>
+    </button>`;
+  }
+
+  const BIBLE_CODES = {
+    Matei: "MAT", Marcu: "MRK", Luca: "LUK", Ioan: "JHN", Fapte: "ACT",
+    Romani: "ROM", "1 Corinteni": "1CO", "2 Corinteni": "2CO", Galateni: "GAL", Efeseni: "EPH",
+    Filipeni: "PHP", Coloseni: "COL", "1 Tesaloniceni": "1TH", "2 Tesaloniceni": "2TH",
+    "1 Timotei": "1TI", "2 Timotei": "2TI", Tit: "TIT", Filimon: "PHM", Evrei: "HEB", Iacov: "JAS",
+    "1 Petru": "1PE", "2 Petru": "2PE", "1 Ioan": "1JN", "2 Ioan": "2JN", "3 Ioan": "3JN",
+    Iuda: "JUD", Apocalipsa: "REV"
+  };
+  function bibleUrl(label) {
+    const m = label.match(/^(.*\D)\s+(\d+)$/);
+    const code = m && BIBLE_CODES[m[1].trim()];
+    return code ? `https://www.bible.com/ro/bible/191/${code}.${m[2]}.VDC` : null;
+  }
+  function readLink(tn, i) {
+    const label = TRACKS[tn].label(i);
+    const url = bibleUrl(label);
+    return url ? `<a class="readlink" href="${url}" target="_blank" rel="noopener">Citește ${label} ↗</a>` : "";
   }
 
   /* ---------------- grila săptămânii ---------------- */
@@ -1036,7 +1193,7 @@
     const pct = Math.round(weekPct(p, mon) * 100);
 
     let html = `
-      <div class="section-title"><h2>Săptămâna</h2><span class="hint">atinge o căsuță ca să bifezi</span></div>
+      <p class="tabhint">Atinge o căsuță ca să bifezi sau să debifezi o zi.</p>
       <section class="card week">
         <div class="wk-head">
           <div class="range">${fmtShort(days[0])} – ${fmtShort(days[6])} <span class="tag">${pct}%</span></div>
@@ -1062,10 +1219,11 @@
         let cls = "cell";
         if (future) cls += " future" + (sched ? " sched" : " off");
         else if (done) cls += " done";
-        else if (!sched && !h.optional) cls += " off";
+        else if (!sched && !h.optional && !h.anyDay) cls += " off";
+        else if (!sched && h.anyDay) cls += " opt";
         else if (h.optional || d >= t) cls += " sched";
         else cls += " miss";
-        const clickable = !future && (sched || h.optional) && d >= START;
+        const clickable = !future && (sched || h.optional || h.anyDay) && d >= START;
         return `<td class="c d-${dom}"><button class="${cls}" ${clickable ? `data-act="toggle" data-p="${p}" data-id="${h.id}" data-k="${k}"` : "disabled"}
           aria-label="${h.name} ${fmtDay(d)}"></button></td>`;
       }).join("");
@@ -1085,7 +1243,8 @@
     const nx = nextUnread(p, t);
     const paceTxt = pace.read >= GOSPEL.length ? `<span class="pace ok">Plan terminat! 🎉</span>`
       : pace.diff >= 0 ? `<span class="pace ok">✓ La zi${pace.diff > 0 ? ` (+${pace.diff} în avans)` : ""}</span>`
-      : `<span class="pace behind">${-pace.diff} ${pace.diff === -1 ? "capitol" : "capitole"} de recuperat</span>`;
+      : pace.diff === -1 ? `<span class="pace" style="color:var(--credinta)">📖 Capitolul de azi te așteaptă</span>`
+      : `<span class="pace behind">${-pace.diff - 1} ${pace.diff === -2 ? "capitol" : "capitole"} de recuperat + cel de azi</span>`;
 
     let html = `
       <div class="section-title"><h2>Evanghelii + Fapte</h2><span class="hint">1 capitol pe zi · ${fmtShort(START)} → ${fmtShort(planEnd)} ${planEnd.getFullYear()}</span></div>
@@ -1100,7 +1259,8 @@
           ${ring(pct, 84, 9, "var(--credinta)", Math.round(pct * 100) + "%", "")}
         </div>
         ${nx >= 0 ? `<div class="next-up"><span style="font-size:26px">📖</span>
-          <div><div class="eyebrow">Urmează</div><div class="big">${t.label(nx)}</div><div class="t">${t.title(nx)}</div></div></div>` : ""}`;
+          <div style="flex:1"><div class="eyebrow">Urmează</div><div class="big">${t.label(nx)}</div><div class="t">${t.title(nx)}</div></div>
+          ${bibleUrl(t.label(nx)) ? `<a class="readbtn" href="${bibleUrl(t.label(nx))}" target="_blank" rel="noopener">Citește ↗</a>` : ""}</div>` : ""}`;
 
     let idx = 0;
     BOOKS.forEach(([book, titles]) => {
@@ -1171,8 +1331,17 @@
   function homeView() {
     const t = today();
     const k = dk(t);
-    const togetherCount = Object.keys(state.marian.h).reduce((n, day) =>
-      n + HABITS.filter(h => h.church && state.marian.h[day]?.[h.id] && state.andreea.h[day]?.[h.id]).length, 0);
+    const churchWeek = p => {
+      const mon = mondayOf(t);
+      let done = 0, total = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(mon, i);
+        HABITS.filter(h => h.church && h.people.includes(p) && scheduledOn(h, d)).forEach(h => {
+          total++; if (state[p].h[dk(d)]?.[h.id]) done++;
+        });
+      }
+      return `${done}/${total}`;
+    };
     const schedIdx = diffDays(START, t);
     const todayCh = schedIdx >= 0 && schedIdx < GOSPEL.length ? schedIdx : -1;
 
@@ -1183,7 +1352,7 @@
           <h1>Marian <i>&amp;</i> Andreea</h1>
           <p>Doi oameni, un plan. Bifăm în fiecare zi ce ne-am propus și ne ținem unul pe altul în ritm.</p>
           <div class="chips">
-            <span class="chip">⛪ Împreună la biserică: <b>${togetherCount}</b></span>
+            <span class="chip">⛪ Biserica săpt. asta: Marian <b>${churchWeek("marian")}</b> · Andreea <b>${churchWeek("andreea")}</b></span>
             ${todayCh >= 0 ? `<span class="chip">📖 Azi după plan: <b>${TRACKS.ev.label(todayCh)}</b></span>` : ""}
           </div>
         </div>
@@ -1218,7 +1387,7 @@
     }
     // pune duminica dimineața înaintea serii
     html += `
-      <div class="section-title"><h2>⛪ Biserica, împreună</h2><span class="hint">marți, joi, duminică dimineața și seara</span></div>
+      <div class="section-title"><h2>⛪ Biserica</h2><span class="hint">fiecare bifează pentru el · M = Marian, A = Andreea</span></div>
       <section class="card church">
         <div class="wk-head">
           <div class="range">${fmtShort(mon)} – ${fmtShort(addDays(mon, 6))}</div>
@@ -1233,9 +1402,9 @@
       const m = !!state.marian.h[kk]?.[h.id], a = !!state.andreea.h[kk]?.[h.id];
       const future = d > t;
       const label = h.id === "bis_dd" ? "Duminică dimineața" : h.id === "bis_ds" ? "Duminică seara" : WD[d.getDay()][0].toUpperCase() + WD[d.getDay()].slice(1);
-      html += `<div class="svc ${m && a ? "both" : ""}">
+      html += `<div class="svc">
         <div class="when">${h.icon} ${label}
-          <small>${fmtDay(d)}${m && a ? ` · <span class="both">împreună ❤</span>` : future ? "" : (m || a) ? ` · doar ${m ? "Marian" : "Andreea"}` : ""}</small></div>
+          <small>${fmtDay(d)}</small></div>
         <button class="who ${m ? "on" : ""}" ${future ? "disabled" : `data-act="toggle" data-p="marian" data-id="${h.id}" data-k="${kk}"`} title="Marian" aria-pressed="${m}">M</button>
         <button class="who a ${a ? "on" : ""}" ${future ? "disabled" : `data-act="toggle" data-p="andreea" data-id="${h.id}" data-k="${kk}"`} title="Andreea" aria-pressed="${a}">A</button>
       </div>`;
@@ -1253,7 +1422,8 @@
             <b>${pace.read}/${GOSPEL.length}</b></div>`;
         }).join("")}
         ${todayCh >= 0 ? `<div class="next-up" style="margin-top:4px"><span style="font-size:26px">📖</span>
-          <div><div class="eyebrow">Capitolul zilei</div><div class="big">${TRACKS.ev.label(todayCh)}</div><div class="t">${TRACKS.ev.title(todayCh)}</div></div></div>` : ""}
+          <div style="flex:1"><div class="eyebrow">Capitolul zilei</div><div class="big">${TRACKS.ev.label(todayCh)}</div><div class="t">${TRACKS.ev.title(todayCh)}</div></div>
+          <a class="readbtn" href="${bibleUrl(TRACKS.ev.label(todayCh))}" target="_blank" rel="noopener">Citește ↗</a></div>` : ""}
       </section>`;
 
     // obiceiuri comune
@@ -1289,11 +1459,22 @@
     window.scrollTo(0, scroll);
   }
 
+  function remember() {
+    try { localStorage.setItem("planner2_ui", JSON.stringify({ view: ui.view, tab: ui.tab })); } catch { /* */ }
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem("planner2_ui") || "{}");
+    if (saved.tab) Object.assign(ui.tab, saved.tab);
+    // fără pagină în link: deschidem ultima pagină folosită pe acest telefon
+    if (!location.hash && PEOPLE.includes(saved.view)) history.replaceState(null, "", "#/" + saved.view);
+  } catch { /* */ }
+
   function route() {
     const v = location.hash.replace(/^#\/?/, "");
     const next = PEOPLE.includes(v) ? v : "home";
     const changed = next !== ui.view;
     ui.view = next;
+    remember();
     render();
     if (changed) window.scrollTo(0, 0);
   }
@@ -1306,12 +1487,26 @@
 
     if (act === "toggle") {
       toggleItem(b.dataset.p, b.dataset.id, b.dataset.k);
+      try { navigator.vibrate?.(8); } catch { /* */ }
       if (b.classList.contains("item") || b.classList.contains("who")) pop(e);
     } else if (act === "day") {
       const p = ui.view;
       const nd = addDays(ui.date[p], +b.dataset.d);
       if (nd <= today() && nd >= START) ui.date[p] = nd;
       render();
+    } else if (act === "tab") {
+      ui.tab[ui.view] = b.dataset.tab;
+      remember();
+      render();
+      const tabs = document.querySelector(".tabs");
+      if (tabs && tabs.getBoundingClientRect().top < 70) window.scrollTo(0, Math.max(0, tabs.offsetTop - 70));
+    } else if (act === "pick") {
+      ui.date[ui.view] = fromKey(b.dataset.k); render();
+    } else if (act === "stripweek") {
+      let nd = addDays(ui.date[ui.view], 7 * +b.dataset.d);
+      if (nd > today()) nd = today();
+      if (nd < START) nd = START;
+      ui.date[ui.view] = nd; render();
     } else if (act === "today") {
       ui.date[ui.view] = today(); render();
     } else if (act === "week") {
