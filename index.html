@@ -949,8 +949,24 @@
     return "off";
   }
 
+  // Versiune nouă pe site: când revii în aplicație, se reîncarcă singură.
+  const siteStamp = async () => {
+    try {
+      const res = await fetch("./index.html", { method: "HEAD", cache: "no-store" });
+      return res.ok ? (res.headers.get("etag") || res.headers.get("last-modified")) : null;
+    } catch { return null; }
+  };
+  let loadedStamp = null;
+  siteStamp().then(s => { loadedStamp = s; });
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible" || !loadedStamp) return;
+    const s = await siteStamp();
+    if (s && s !== loadedStamp) location.reload();
+  });
+
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").then(async reg => {
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(async reg => {
+      reg.update().catch(() => {});
       swReg = reg;
       if (pushSupported) pushSub = await reg.pushManager.getSubscription();
       render();
@@ -1925,6 +1941,7 @@
   }
 
   // la miezul nopții sau când revii în aplicație, „azi” se actualizează
+  let lastToday = today();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
     if (+today() !== +lastToday) {
