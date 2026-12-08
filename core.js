@@ -24,25 +24,25 @@ export const START = new Date(2026, 11, 8); // 8 decembrie 2026
    optional: nu intră în scorul zilei (are obiectiv săptămânal)
 ------------------------------------------------------------------ */
 export const DOMAINS = [
-  { id: "credinta", name: "Cuvântul",    icon: "📖" },
-  { id: "biserica", name: "Biserică",    icon: "⛪" },
-  { id: "miscare",  name: "Mișcare",     icon: "🏃" },
-  { id: "alim",     name: "Alimentație", icon: "🥗" },
-  { id: "muzica",   name: "Vioară",      icon: "🎻" }
+  { id: "credinta", name: "Cuvântul",    icon: "book" },
+  { id: "biserica", name: "Biserică",    icon: "church" },
+  { id: "miscare",  name: "Mișcare",     icon: "walk" },
+  { id: "alim",     name: "Alimentație", icon: "leaf" },
+  { id: "muzica",   name: "Vioară",      icon: "music" }
 ];
 
 export const HABITS = [
-  { id: "citire",  domain: "credinta", name: "Citire Evanghelii + Fapte", icon: "📖", people: ["marian", "andreea"], days: null },
-  { id: "bis_ma",  domain: "biserica", name: "Biserică - marți",        icon: "⛪", people: ["marian", "andreea"], days: [2], church: true },
-  { id: "bis_jo",  domain: "biserica", name: "Biserică - joi",          icon: "⛪", people: ["marian", "andreea"], days: [4], church: true },
-  { id: "bis_dd",  domain: "biserica", name: "Biserică - duminică dimineața", icon: "🌅", people: ["marian", "andreea"], days: [0], church: true },
-  { id: "bis_ds",  domain: "biserica", name: "Biserică - duminică seara", icon: "🌙", people: ["marian", "andreea"], days: [0], church: true },
-  { id: "miscare", domain: "miscare",  name: "30 min mișcare / plimbare", icon: "🚶", people: ["marian", "andreea"], days: null },
-  { id: "sala",    domain: "miscare",  name: "Sală",                    icon: "🏋️", people: ["marian"], days: null, optional: true, meta: "bifezi când mergi · de obicei luni - vineri" },
-  { id: "nofast",  domain: "alim",     name: "Fără fast food",          icon: "🍔", people: ["marian", "andreea"], days: null },
-  { id: "nocafe",  domain: "alim",     name: "Fără cafeină",            icon: "☕", people: ["andreea"], days: null, meta: "bifează seara, la final de zi" },
-  { id: "nochoc",  domain: "alim",     name: "Fără ciocolată",          icon: "🍫", people: ["andreea"], days: null },
-  { id: "vioara",  domain: "muzica",   name: "Repetat vioara",          icon: "🎻", people: ["andreea"], days: [4, 5, 6, 0], anyDay: true }
+  { id: "citire",  domain: "credinta", name: "Citire Evanghelii + Fapte", people: ["marian", "andreea"], days: null },
+  { id: "bis_ma",  domain: "biserica", name: "Biserică - marți", people: ["marian", "andreea"], days: [2], church: true },
+  { id: "bis_jo",  domain: "biserica", name: "Biserică - joi", people: ["marian", "andreea"], days: [4], church: true },
+  { id: "bis_dd",  domain: "biserica", name: "Biserică - duminică dimineața", people: ["marian", "andreea"], days: [0], church: true },
+  { id: "bis_ds",  domain: "biserica", name: "Biserică - duminică seara", people: ["marian", "andreea"], days: [0], church: true },
+  { id: "miscare", domain: "miscare",  name: "30 min mișcare / plimbare", people: ["marian", "andreea"], days: null },
+  { id: "sala",    domain: "miscare",  name: "Sală", people: ["marian"], days: null, optional: true, meta: "bifezi când mergi · de obicei luni - vineri" },
+  { id: "nofast",  domain: "alim",     name: "Fără fast food", people: ["marian", "andreea"], days: null },
+  { id: "nocafe",  domain: "alim",     name: "Fără cafeină", people: ["andreea"], days: null, meta: "bifează seara, la final de zi" },
+  { id: "nochoc",  domain: "alim",     name: "Fără ciocolată", people: ["andreea"], days: null },
+  { id: "vioara",  domain: "muzica",   name: "Repetat vioara", people: ["andreea"], days: [4, 5, 6, 0], anyDay: true }
 ];
 
 /* ------------------------------------------------------------------

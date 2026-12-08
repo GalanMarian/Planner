@@ -74,23 +74,22 @@ export function buildMessage(mode, p, data, now) {
 
   if (mode === "morning") {
     const lines = [];
-    if (readToday) lines.push("📖 Ai citit deja azi ✓");
-    else if (next >= 0) lines.push(`📖 ${label(next)} - ${GOSPEL[next].title}${behind ? ` (+${behind} de recuperat)` : ""}`);
-    habits.filter(h => h.church && scheduled(h)).forEach(h => lines.push(`⛪ ${h.name}`));
-    if (habits.some(h => h.id === "vioara" && scheduled(h))) lines.push("🎻 Azi repeți la vioară");
+    if (readToday) lines.push("Citire: ai citit deja capitolul de azi.");
+    else if (next >= 0) lines.push(`Citire: ${label(next)} - ${GOSPEL[next].title}${behind ? ` (${behind} ${behind === 1 ? "restant" : "restante"})` : ""}`);
+    habits.filter(h => h.church && scheduled(h)).forEach(h => lines.push(h.name));
+    if (habits.some(h => h.id === "vioara" && scheduled(h))) lines.push("Repetat vioara");
     const daily = habits.filter(h => !h.optional && !h.church && h.id !== "citire" && h.id !== "vioara" && scheduled(h));
-    if (daily.length) lines.push("Și: " + daily.map(h => h.name.toLowerCase()).join(", "));
-    return { title: `Bună dimineața, ${NAMES[p]} ☀️`, body: lines.join("\n"), tag: "planner-morning" };
+    if (daily.length) lines.push("Zilnic: " + daily.map(h => h.name.toLowerCase()).join(", "));
+    return { title: `Bună dimineața, ${NAMES[p]}`, body: lines.join("\n"), tag: "planner-morning" };
   }
 
   const req = habits.filter(h => !h.optional && scheduled(h));
   if (!req.length) return null;
   const missing = req.filter(h => !isDone(h));
-  if (!missing.length) return { title: `Totul bifat azi, ${NAMES[p]}! 🔥`, body: "Bravo! Noapte bună 🌙", tag: "planner-evening" };
+  if (!missing.length) return { title: `${NAMES[p]}, ai bifat tot azi`, body: `${req.length} din ${req.length}. Noapte bună.`, tag: "planner-evening" };
   return {
-    title: `Nu uita să bifezi, ${NAMES[p]} 🌙`,
-    body: `Ai bifat ${req.length - missing.length} din ${req.length}. Mai ai:\n`
-      + missing.map(h => h.id === "citire" && next >= 0 ? `📖 ${label(next)}` : `${h.icon} ${h.name}`).join("\n"),
+    title: `${NAMES[p]}, mai ai ${missing.length} de bifat`,
+    body: missing.map(h => h.id === "citire" && next >= 0 ? `Citire: ${label(next)}` : h.name).join("\n"),
     tag: "planner-evening"
   };
 }
@@ -98,7 +97,7 @@ export function buildMessage(mode, p, data, now) {
 /* ---------------- rularea propriu-zisă ---------------- */
 /**
  * opts: { mode, force, dry, privateKey, site, only }
- * mode gol = se alege după ora din România (8 → dimineața, 21 → seara)
+ * mode gol = se alege după ora din România (8 = dimineața, 21 = seara)
  */
 export async function run(opts = {}) {
   const now = bucharestNow();
@@ -128,7 +127,7 @@ export async function run(opts = {}) {
       const r = await sendPush(s, JSON.stringify(msg), {
         subject: site, publicKey: VAPID_PUBLIC_KEY, privateKey: opts.privateKey
       });
-      log.push(`  ${r.status < 300 ? "✓" : "✗"} ${id}: ${r.status} ${r.text}`);
+      log.push(`  ${r.status < 300 ? "ok" : "eroare"} ${id}: ${r.status} ${r.text}`);
       if (r.status === 404 || r.status === 410) await patch(p, `push.${id}`, {});
     }
     if (!opts.force) await patch(p, `sent.${mode}`, { sent: { mapValue: { fields: { [mode]: { stringValue: now.key } } } } });

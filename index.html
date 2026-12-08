@@ -222,6 +222,12 @@
       font-size: 21px; background: var(--cs); flex: none;
     }
     .domain > header h3 { font-size: 19px; flex: 1; }
+    .dicon { color: var(--c); }
+    .ic { display: block; flex: none; }
+    .nu-ic { color: var(--credinta); display: grid; place-items: center; }
+    .promo > .ic { color: var(--accent); }
+    .bell { color: var(--muted); }
+    .bell.on { color: var(--accent); }
     .domain > header .count {
       font-size: 13px; font-weight: 700; color: var(--c); background: var(--cs);
       padding: 4px 10px; border-radius: 999px;
@@ -534,12 +540,6 @@
     #toast.show { transform: translate(-50%, 0); opacity: 1; }
     @media (min-width: 761px) { #toast { bottom: 32px; } }
 
-    .burst { position: fixed; pointer-events: none; z-index: 60; font-size: 22px; animation: burst 1s ease-out forwards; }
-    @keyframes burst {
-      from { transform: translate(0,0) scale(.6); opacity: 1; }
-      to { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--r)); opacity: 0; }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
@@ -551,7 +551,7 @@
 <header class="top">
   <div class="brand">Planner <em>M &amp; A</em></div>
   <nav class="nav" id="nav">
-    <a href="#/" data-v="home">🏠 Acasă</a>
+    <a href="#/" data-v="home">Acasă</a>
     <a href="#/marian" data-v="marian"><span class="dot" style="background:var(--marian)"></span>Marian</a>
     <a href="#/andreea" data-v="andreea"><span class="dot" style="background:var(--andreea)"></span>Andreea</a>
   </nav>
@@ -790,9 +790,24 @@
     const after = dayScore(p, fromKey(k));
     render();
     if (after && after.done === after.total && (!before || before.done < before.total)) {
-      celebrate(`Zi completă, ${NAMES[p]}! 🔥 ${streak(p)} ${streak(p) === 1 ? "zi" : "zile"} la rând`);
+      const n = streak(p);
+      celebrate(`Zi completă. ${n} ${n === 1 ? "zi" : "zile"} la rând.`);
     }
   }
+
+  /* ==================================================================
+     ICONIȚE (linie simplă, moștenesc culoarea textului)
+  ================================================================== */
+  const ICONS = {
+    book: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M8 7h7M8 11h5"/>',
+    church: '<path d="M12 2v5M10 4h4"/><path d="M5 21V12l7-5 7 5v9"/><path d="M10 21v-4a2 2 0 0 1 4 0v4M3 21h18"/>',
+    walk: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    leaf: '<path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16z"/><path d="M4 20c4-4 7-6 11-8"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    bellOff: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0M3 3l18 18"/>'
+  };
+  const icon = (name, size = 20) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 
   /* ==================================================================
      NOTIFICĂRI (web push; trimise de workerul Cloudflare din notify/)
@@ -853,11 +868,11 @@
         push: { [id]: { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, at: Date.now(), ios: isIOS } }
       }, { merge: true });
       setOwner(p);
-      await reg.showNotification("Notificări activate ✓", {
-        body: `${NAMES[p]}, de mâine primești mementouri la 8:00 și la 21:00.`,
+      await reg.showNotification("Notificări activate", {
+        body: `${NAMES[p]}, primești mementouri la 8:00 și la 21:00.`,
         icon: "icons/icon-192.png", tag: "planner-test"
       });
-      celebrate("Notificările sunt active 🔔");
+      celebrate("Notificările sunt active");
     } catch (err) {
       console.error(err);
       celebrate("Nu s-au putut activa notificările");
@@ -886,11 +901,13 @@
     const d = today(), k = dk(d), lines = [];
     const on = readOn(p, TRACKS.ev, k);
     const nx = nextUnread(p, TRACKS.ev);
-    if (on.length) lines.push("📖 Ai citit deja azi ✓");
-    else if (nx >= 0) lines.push(`📖 ${TRACKS.ev.label(nx)} - ${TRACKS.ev.title(nx)}`);
-    habitsFor(p).filter(h => h.church && scheduledOn(h, d)).forEach(h => lines.push(`⛪ ${h.name}`));
-    habitsFor(p).filter(h => h.id === "vioara" && scheduledOn(h, d)).forEach(() => lines.push("🎻 Azi repeți la vioară"));
-    return { title: `Bună dimineața, ${NAMES[p]} ☀️`, body: lines.join("\n") || "Spor la treabă azi!" };
+    if (on.length) lines.push("Citire: ai citit deja capitolul de azi.");
+    else if (nx >= 0) lines.push(`Citire: ${TRACKS.ev.label(nx)} - ${TRACKS.ev.title(nx)}`);
+    habitsFor(p).filter(h => h.church && scheduledOn(h, d)).forEach(h => lines.push(h.name));
+    if (habitsFor(p).some(h => h.id === "vioara" && scheduledOn(h, d))) lines.push("Repetat vioara");
+    const daily = habitsFor(p).filter(h => !h.optional && !h.church && h.id !== "citire" && h.id !== "vioara" && scheduledOn(h, d));
+    if (daily.length) lines.push("Zilnic: " + daily.map(h => h.name.toLowerCase()).join(", "));
+    return { title: `Bună dimineața, ${NAMES[p]}`, body: lines.join("\n") };
   }
 
   function bellPanel(p) {
@@ -902,12 +919,12 @@
       <ol>
         <li>Apasă butonul <b>Share</b> <span class="kbd">⬆︎</span> din Safari (jos, la mijloc).</li>
         <li>Alege <b>„Adaugă pe ecranul principal”</b> și apoi <b>Adaugă</b>.</li>
-        <li>Deschide <b>Planner</b> de pe ecran, intră pe pagina ta și apasă din nou 🔕.</li>
+        <li>Deschide <b>Planner</b> de pe ecran, intră pe pagina ta și apasă din nou clopoțelul.</li>
       </ol>`;
     else if (s === "unsupported") body = `<p>Browserul ăsta nu poate primi notificări. Pe iPhone ai nevoie de iOS 16.4 sau mai nou.</p>`;
     else if (s === "denied") body = `<p>Notificările sunt blocate. Le pornești din <b>Setări → Notificări → Planner</b>, apoi revii aici.</p>`;
     else if (s === "on") body = `
-      <p><b>Active pe acest telefon ✓</b><br>La 8:00: ce ai de citit, biserică${habitsFor(p).some(h => h.id === "vioara") ? ", vioară" : ""}. La 21:00: ce n-ai bifat încă.</p>
+      <p><b>Active pe acest telefon.</b><br>La 8:00: ce ai de citit, biserică${habitsFor(p).some(h => h.id === "vioara") ? ", vioară" : ""}. La 21:00: ce n-ai bifat încă.</p>
       <div class="btnrow"><button class="todaybtn" data-act="push-test" data-p="${p}">Arată un exemplu</button>
       <button class="ghost" data-act="push-off" data-p="${p}">Oprește</button></div>`;
     else if (s === "other") body = `
@@ -916,8 +933,8 @@
     else body = `
       <p>La <b>8:00</b> primești ce ai de citit, dacă e biserică${habitsFor(p).some(h => h.id === "vioara") ? " și dacă e zi de vioară" : ""}.<br>
       La <b>21:00</b> primești ce n-ai bifat încă.</p>
-      <div class="btnrow"><button class="todaybtn big" data-act="push-on" data-p="${p}" ${pushBusy ? "disabled" : ""}>${pushBusy ? "Se activează…" : "🔔 Activează notificările"}</button></div>`;
-    return `<section class="card bellpanel"><header><b>🔔 Notificări</b><button class="x" data-act="bell" aria-label="Închide">×</button></header>${body}</section>`;
+      <div class="btnrow"><button class="todaybtn big" data-act="push-on" data-p="${p}" ${pushBusy ? "disabled" : ""}>${pushBusy ? "Se activează…" : "Activează notificările"}</button></div>`;
+    return `<section class="card bellpanel"><header><b>Notificări</b><button class="x" data-act="bell" aria-label="Închide">×</button></header>${body}</section>`;
   }
 
   /* ==================================================================
@@ -965,9 +982,9 @@
 
   /* ---------------- pagina unei persoane ---------------- */
   const TABS = [
-    { id: "zi",        label: "Ziua",      icon: "✓" },
-    { id: "saptamana", label: "Săptămâna", icon: "📅" },
-    { id: "citire",    label: "Citire",    icon: "📖" }
+    { id: "zi",        label: "Ziua" },
+    { id: "saptamana", label: "Săptămâna" },
+    { id: "citire",    label: "Citire" }
   ];
 
   function personView(p) {
@@ -985,11 +1002,11 @@
         ${ring(sToday.total ? sToday.done / sToday.total : 0, 72, 8, `var(--${p})`, `${sToday.done}/${sToday.total}`, "azi")}
         <div class="pinfo">
           <h1>${NAMES[p]}<i>.</i></h1>
-          <button class="bell ${pushState(p) === "on" ? "on" : ""}" data-act="bell" aria-label="Notificări" aria-expanded="${!!ui.bell}">${pushState(p) === "on" ? "🔔" : "🔕"}</button>
+          <button class="bell ${pushState(p) === "on" ? "on" : ""}" data-act="bell" aria-label="Notificări" aria-expanded="${!!ui.bell}">${icon(pushState(p) === "on" ? "bell" : "bellOff", 19)}</button>
           <div class="stats">
-            <span title="zile la rând cu tot bifat">🔥 <b>${st}</b> ${st === 1 ? "zi" : "zile"} la rând</span>
-            <span title="cât ai bifat săptămâna asta">📅 <b>${wk}%</b> săpt.</span>
-            <span title="capitole citite">📖 <b>${pace.read}</b>/${GOSPEL.length}</span>
+            <span title="zile la rând cu tot bifat"><b>${st}</b> ${st === 1 ? "zi" : "zile"} la rând</span>
+            <span title="cât ai bifat săptămâna asta"><b>${wk}%</b> săptămâna</span>
+            <span title="capitole citite"><b>${pace.read}</b>/${GOSPEL.length} capitole</span>
           </div>
         </div>
       </section>
@@ -997,7 +1014,7 @@
       ${ui.bell ? bellPanel(p) : ""}
       <nav class="tabs" role="tablist">
         ${TABS.map(x => `<button role="tab" aria-selected="${x.id === tab}" class="${x.id === tab ? "on" : ""}" data-act="tab" data-tab="${x.id}">
-          <span>${x.icon}</span> ${x.label}${x.id === "citire" && behind ? `<i class="badge">${behind}</i>` : ""}</button>`).join("")}
+          ${x.label}${x.id === "citire" && behind ? `<i class="badge">${behind}</i>` : ""}</button>`).join("")}
       </nav>`;
 
     if (tab === "zi") html += dayTab(p);
@@ -1044,13 +1061,13 @@
 
     const ps = pushState(p);
     const promo = !ui.bell && !ui.promoHidden && (ps === "off" || ps === "need-install")
-      ? `<div class="promo"><span>🔔</span><div><b>Vrei mementouri?</b> La 8:00 ce ai de citit și de făcut, la 21:00 ce n-ai bifat.</div>
+      ? `<div class="promo">${icon("bell", 22)}<div><b>Notificări</b> la 8:00 cu ce ai de făcut azi și la 21:00 cu ce n-ai bifat.</div>
           <button class="todaybtn" data-act="bell">Activează</button><button class="x" data-act="promohide" aria-label="Ascunde">×</button></div>` : "";
     let html = promo + weekStrip(p) + `
       <div class="dayhead">
         <div>
           <h2>${isToday ? "Azi" : WD[d.getDay()]}, ${fmtDay(d)}</h2>
-          <div class="sub">${!s ? "Nimic programat" : left === 0 ? "Totul bifat ✨" : `Mai ${left === 1 ? "ai un lucru" : `ai ${left} lucruri`} de bifat`}</div>
+          <div class="sub">${!s ? "Nimic programat" : left === 0 ? "Totul bifat" : `Mai ${left === 1 ? "ai un lucru" : `ai ${left} lucruri`} de bifat`}</div>
         </div>
         ${isToday ? "" : `<button class="todaybtn" data-act="today">↩ Înapoi la azi</button>`}
       </div>
@@ -1069,14 +1086,14 @@
 
       if (!active.length && !extra) {
         const nx = hs.map(h => nextScheduled(h, d)).filter(Boolean)[0];
-        cards.push({ rest: true, html: `<div class="restcard d-${dom.id}"><span class="dicon">${dom.icon}</span>
+        cards.push({ rest: true, html: `<div class="restcard d-${dom.id}"><span class="dicon">${icon(dom.icon, 17)}</span>
           <span><b>${dom.name}</b> - liber azi${nx ? `, următoarea: ${nx}` : ""}</span></div>` });
         return;
       }
 
       let c = `<article class="card domain d-${dom.id} ${complete ? "complete" : ""}">
         <header>
-          <div class="dicon">${dom.icon}</div>
+          <div class="dicon">${icon(dom.icon)}</div>
           <h3>${dom.name}</h3>
           ${req.length ? `<span class="count">${doneN}/${req.length}</span>` : ""}
         </header>`;
@@ -1087,7 +1104,7 @@
         if (h.id === "citire") {
           const on = readOn(p, TRACKS.ev, k);
           const i = on.length ? on[on.length - 1] : nextUnread(p, TRACKS.ev);
-          meta = i >= 0 ? `<b>${TRACKS.ev.label(i)}</b> · ${TRACKS.ev.title(i)}` : "Plan terminat! 🎉";
+          meta = i >= 0 ? `<b>${TRACKS.ev.label(i)}</b> · ${TRACKS.ev.title(i)}` : "Plan terminat";
         }
         if (h.optional) {
           const n = weekCount(p, h.id, mondayOf(d));
@@ -1095,7 +1112,7 @@
         }
         const bonusDay = h.anyDay && !scheduledOn(h, d);
         if (bonusDay) meta = `zi în plus - programat ${daysLabel(h)}`;
-        c += itemBtn(p, h.id, k, done, `${h.icon} ${h.name}`, meta, h.optional || bonusDay);
+        c += itemBtn(p, h.id, k, done, h.name, meta, h.optional || bonusDay);
         if (h.id === "citire") {
           const on = readOn(p, TRACKS.ev, k);
           const i = on.length ? on[on.length - 1] : nextUnread(p, TRACKS.ev);
@@ -1107,7 +1124,7 @@
         const on = readOn(p, TRACKS.nt, k);
         const i = on.length ? on[on.length - 1] : nextUnread(p, TRACKS.nt);
         const left2 = TRACKS.nt.items.length - readCount(p, TRACKS.nt);
-        c += itemBtn(p, "nt", k, on.length > 0, `📜 Restanță NT: ${TRACKS.nt.label(i)}`,
+        c += itemBtn(p, "nt", k, on.length > 0, `Restanță NT: ${TRACKS.nt.label(i)}`,
                      `${TRACKS.nt.title(i)} · mai sunt ${left2}`, true);
         c += readLink("nt", i);
       }
@@ -1193,7 +1210,7 @@
           aria-label="${h.name} ${fmtDay(d)}"></button></td>`;
       }).join("");
       const score = h.optional ? `${doneW}×` : `${doneW}/${schedW}`;
-      html += `<tr class="d-${dom}"><td class="hname">${h.icon} ${h.name.replace("Citire Evanghelii + Fapte", "Citire")}</td>${cells}<td class="score">${score}</td></tr>`;
+      html += `<tr class="d-${dom}"><td class="hname">${h.name.replace("Citire Evanghelii + Fapte", "Citire")}</td>${cells}<td class="score">${score}</td></tr>`;
     });
 
     html += `</tbody></table>${LEGEND}</section>`;
@@ -1206,9 +1223,9 @@
     const pace = readingPace(p);
     const pct = pace.read / GOSPEL.length;
     const nx = nextUnread(p, t);
-    const paceTxt = pace.read >= GOSPEL.length ? `<span class="pace ok">Plan terminat! 🎉</span>`
-      : pace.diff >= 0 ? `<span class="pace ok">✓ La zi${pace.diff > 0 ? ` (+${pace.diff} în avans)` : ""}</span>`
-      : pace.diff === -1 ? `<span class="pace" style="color:var(--credinta)">📖 Capitolul de azi te așteaptă</span>`
+    const paceTxt = pace.read >= GOSPEL.length ? `<span class="pace ok">Plan terminat</span>`
+      : pace.diff >= 0 ? `<span class="pace ok">La zi${pace.diff > 0 ? ` (+${pace.diff} în avans)` : ""}</span>`
+      : pace.diff === -1 ? `<span class="pace" style="color:var(--credinta)">Capitolul de azi nu e bifat încă</span>`
       : `<span class="pace behind">${-pace.diff - 1} ${pace.diff === -2 ? "capitol" : "capitole"} de recuperat + cel de azi</span>`;
 
     let html = `
@@ -1223,7 +1240,7 @@
           </div>
           ${ring(pct, 84, 9, "var(--credinta)", Math.round(pct * 100) + "%", "")}
         </div>
-        ${nx >= 0 ? `<div class="next-up"><span style="font-size:26px">📖</span>
+        ${nx >= 0 ? `<div class="next-up"><span class="nu-ic">${icon("book", 24)}</span>
           <div style="flex:1"><div class="eyebrow">Urmează</div><div class="big">${t.label(nx)}</div><div class="t">${t.title(nx)}</div></div>
           ${bibleUrl(t.label(nx)) ? `<a class="readbtn" href="${bibleUrl(t.label(nx))}" target="_blank" rel="noopener">Citește ↗</a>` : ""}</div>` : ""}`;
 
@@ -1270,7 +1287,7 @@
       <section class="card backlog d-credinta">
         <div class="reading-top">
           <div>
-            <div class="serif" style="font-size:24px">${remaining ? `Mai ai <b>${remaining}</b> capitole` : "Gata! Tot Noul Testament 🎉"}</div>
+            <div class="serif" style="font-size:24px">${remaining ? `Mai ai <b>${remaining}</b> capitole` : "Ai terminat Noul Testament"}</div>
             <div class="bar"><i style="width:${readCount(p, t) / t.items.length * 100}%;background:var(--credinta)"></i></div>
             <span class="pace" style="color:var(--muted)">${readCount(p, t)}/${t.items.length} citite din planul vechi</span>
           </div>
@@ -1316,9 +1333,8 @@
         <div>
           <div class="eyebrow">${WD[t.getDay()]}, ${fmtDay(t)} ${t.getFullYear()}</div>
           <h1>Marian <i>&amp;</i> Andreea</h1>
-          <p>Doi oameni, un plan. Bifăm în fiecare zi ce ne-am propus și ne ținem unul pe altul în ritm.</p>
           <div class="chips">
-            ${todayCh >= 0 ? `<span class="chip">📖 Azi după plan: <b>${TRACKS.ev.label(todayCh)}</b></span>` : ""}
+            ${todayCh >= 0 ? `<span class="chip">Azi după plan: <b>${TRACKS.ev.label(todayCh)}</b></span>` : ""}
           </div>
         </div>
       </section>
@@ -1332,13 +1348,13 @@
       html += `<a class="card pcard ${p}" href="#/${p}">
         <div class="row">
           ${ring(s.total ? s.done / s.total : 0, 76, 8, `var(--${p})`, `${s.done}/${s.total}`, "")}
-          <div><h3>${NAMES[p]}</h3><div style="color:var(--muted);font-size:14px">🔥 ${st} ${st === 1 ? "zi" : "zile"} la rând · ${Math.round(weekPct(p, mondayOf(t)) * 100)}% săpt.</div></div>
+          <div><h3>${NAMES[p]}</h3><div style="color:var(--muted);font-size:14px">${st} ${st === 1 ? "zi" : "zile"} la rând · ${Math.round(weekPct(p, mondayOf(t)) * 100)}% săpt.</div></div>
           <span class="go">Deschide →</span>
         </div>
         <div class="left">
           ${!s.total ? `<span class="alldone">Nimic programat azi</span>`
-            : s.done === s.total ? `<span class="alldone">Totul bifat azi! ✨</span>`
-            : `<em>Mai are de bifat:</em>` + items.filter(h => !isDone(p, h, k)).map(h => `<span>${h.icon} ${shortName(h)}</span>`).join("")}
+            : s.done === s.total ? `<span class="alldone">Totul bifat azi</span>`
+            : `<em>Mai are de bifat:</em>` + items.filter(h => !isDone(p, h, k)).map(h => `<span>${shortName(h)}</span>`).join("")}
         </div>
       </a>`;
     });
@@ -1353,7 +1369,7 @@
     }
     // pune duminica dimineața înaintea serii
     html += `
-      <div class="section-title"><h2>⛪ Biserica</h2><span class="hint">fiecare își bifează numele când a fost</span></div>
+      <div class="section-title"><h2>Biserica</h2><span class="hint">fiecare își bifează numele când a fost</span></div>
       <section class="card church">
         <div class="wk-head">
           <div class="range">${fmtShort(mon)} - ${fmtShort(addDays(mon, 6))}
@@ -1370,7 +1386,7 @@
       const future = d > t;
       const label = h.name;
       html += `<div class="svc">
-        <div class="when">${h.icon} ${label}
+        <div class="when">${label}
           <small>${fmtDay(d)}${future ? " · se bifează în ziua respectivă" : +d === +t ? " · azi" : ""}</small></div>
         <div class="whos">
           <button class="who ${m ? "on" : ""}" ${future ? "disabled" : `data-act="toggle" data-p="marian" data-id="${h.id}" data-k="${kk}"`} aria-pressed="${m}">${m ? "✓ " : ""}Marian</button>
@@ -1382,7 +1398,7 @@
 
     // citire comparativ
     html += `
-      <div class="section-title"><h2>📖 Evanghelii + Fapte</h2><span class="hint">${GOSPEL.length} capitole, 1 pe zi, până pe ${fmtDay(planEnd)}</span></div>
+      <div class="section-title"><h2>Evanghelii + Fapte</h2><span class="hint">${GOSPEL.length} capitole, 1 pe zi, până pe ${fmtDay(planEnd)}</span></div>
       <section class="card vs">
         ${PEOPLE.map(p => {
           const pace = readingPace(p);
@@ -1390,7 +1406,7 @@
             <div class="bar"><i style="width:${pace.read / GOSPEL.length * 100}%;background:var(--${p})"></i></div>
             <b>${pace.read}/${GOSPEL.length}</b></div>`;
         }).join("")}
-        ${todayCh >= 0 ? `<div class="next-up" style="margin-top:4px"><span style="font-size:26px">📖</span>
+        ${todayCh >= 0 ? `<div class="next-up" style="margin-top:4px"><span class="nu-ic">${icon("book", 24)}</span>
           <div style="flex:1"><div class="eyebrow">Capitolul zilei</div><div class="big">${TRACKS.ev.label(todayCh)}</div><div class="t">${TRACKS.ev.title(todayCh)}</div></div>
           <a class="readbtn" href="${bibleUrl(TRACKS.ev.label(todayCh))}" target="_blank" rel="noopener">Citește ↗</a></div>` : ""}
       </section>`;
@@ -1399,13 +1415,13 @@
     const shared = HABITS.filter(h => h.people.length === 2 && !h.church && h.id !== "citire");
     const days = [...Array(7)].map((_, i) => addDays(mondayOf(t), i));
     html += `
-      <div class="section-title"><h2>🤝 Ce facem amândoi</h2><span class="hint">săptămâna asta</span></div>
+      <div class="section-title"><h2>Ce facem amândoi</h2><span class="hint">săptămâna asta</span></div>
       <section class="card week"><table class="grid"><thead><tr><th></th>
         ${days.map(d => `<th class="${+d === +t ? "today" : ""}">${WDS[d.getDay()]}<span>${d.getDate()}</span></th>`).join("")}
       </tr></thead><tbody>`;
     shared.forEach(h => {
       PEOPLE.forEach(p => {
-        html += `<tr class="d-${h.domain}"><td class="hname">${h.icon} ${h.name} <small style="color:var(--${p})">· ${NAMES[p]}</small></td>
+        html += `<tr class="d-${h.domain}"><td class="hname">${h.name} <small style="color:var(--${p})">· ${NAMES[p]}</small></td>
           ${days.map(d => {
             const kk = dk(d), sched = scheduledOn(h, d), done = isDone(p, h, kk), fut = d > t;
             const cls = fut ? "cell future" + (sched ? " sched" : " off") : done ? "cell done" : !sched ? "cell off" : +d === +t ? "cell sched" : "cell miss";
@@ -1458,7 +1474,6 @@
     if (act === "toggle") {
       toggleItem(b.dataset.p, b.dataset.id, b.dataset.k);
       try { navigator.vibrate?.(8); } catch { /* */ }
-      if (b.classList.contains("item") || b.classList.contains("who")) pop(e);
     } else if (act === "day") {
       const p = ui.view;
       const nd = addDays(ui.date[p], +b.dataset.d);
@@ -1511,34 +1526,9 @@
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
-    const emo = ["✨", "🔥", "🎉", "💛", "⭐"];
-    for (let i = 0; i < 18; i++) {
-      const s = document.createElement("span");
-      s.className = "burst";
-      s.textContent = emo[i % emo.length];
-      s.style.left = window.innerWidth / 2 + "px";
-      s.style.top = window.innerHeight * .55 + "px";
-      const a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 160;
-      s.style.setProperty("--dx", Math.cos(a) * r + "px");
-      s.style.setProperty("--dy", Math.sin(a) * r - 80 + "px");
-      s.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
-      document.body.appendChild(s);
-      setTimeout(() => s.remove(), 1100);
-    }
-  }
-  function pop(e) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const s = document.createElement("span");
-    s.className = "burst";
-    s.textContent = "✓";
-    s.style.cssText += `left:${e.clientX}px;top:${e.clientY}px;font-weight:700;color:var(--accent)`;
-    s.style.setProperty("--dx", "0px"); s.style.setProperty("--dy", "-40px"); s.style.setProperty("--r", "0deg");
-    document.body.appendChild(s);
-    setTimeout(() => s.remove(), 1000);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  let lastToday = today();
   // la miezul nopții sau când revii în aplicație, „azi” se actualizează
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
