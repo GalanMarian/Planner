@@ -257,7 +257,7 @@ export const VAPID_PUBLIC_KEY = "BM1lzJJPlNZ5hASZh7_fQxea0LoMPt5X2B58NGKd0ZCk3xY
 
 /* ------------------------------------------------------------------
    ANIVERSĂRI
-   ev = { t: titlu, d: "YYYYMMDD" (data originală), r: "yearly" | "monthly" | "once" }
+   ev = { t: titlu, d: "YYYYMMDD" (data originală), r: "yearly" | "monthly" | "once", ny?: fără an }
    Întoarce următoarea dată (>= azi), câte zile mai sunt și a câta oară e
    (ani pentru anual, luni pentru lunar).
 ------------------------------------------------------------------ */
@@ -289,7 +289,8 @@ export function nextOccurrence(ev, todayKey) {
 
 /** „1 an”, „3 ani”, „10 luni”, „1 an și 2 luni” - sau "" când nu are sens. */
 export function occurrenceLabel(ev, n) {
-  if (n <= 0 || ev.r === "once") return "";
+  // ny = fără an (ex. zi de naștere fără anul nașterii): nu arătăm „a câta oară”
+  if (n <= 0 || ev.r === "once" || ev.ny) return "";
   if (ev.r === "yearly") return n === 1 ? "1 an" : `${n} ani`;
   const ani = Math.floor(n / 12), luni = n % 12;
   const a = ani === 1 ? "1 an" : `${ani} ani`, l = luni === 1 ? "1 lună" : `${luni} luni`;

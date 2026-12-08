@@ -585,7 +585,8 @@
       font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
       border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 10px; width: 100%; min-width: 0;
     }
-    .fhint { margin: -2px 0 0; font-size: 12px; color: var(--muted); }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .chk input { width: 18px; height: 18px; accent-color: var(--accent); }
     .evnext { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; padding: 18px; }
     .evbig {
       width: 84px; height: 84px; flex: none; border-radius: 22px; background: var(--accent); color: #fff;
@@ -1630,7 +1631,7 @@
             <option value="yearly">în fiecare an</option><option value="monthly">în fiecare lună</option><option value="once">o singură dată</option>
           </select></label>
         </div>
-        <p class="fhint">La zile de naștere pune anul nașterii, ca să apară vârsta.</p>
+        <label class="chk"><input type="checkbox" name="ny"> Nu știu anul (nu arăta câți ani face)</label>
         <button class="primary" type="submit">Adaugă</button>
       </form>`;
     const row = e => {
@@ -1638,6 +1639,7 @@
         <input name="t" required maxlength="80" value="${esc(e.t)}">
         <div class="frow"><input name="d" type="date" required value="${keyToIso(e.d)}">
           <select name="r">${Object.entries(REPEAT).map(([v, l]) => `<option value="${v}" ${v === e.r ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+        <label class="chk"><input type="checkbox" name="ny" ${e.ny ? "checked" : ""}> Fără an (nu arăta câți ani)</label>
         <div class="frow end"><button type="button" class="ghost" data-act="ecancel">Renunță</button>
           <button type="button" class="ghost danger" data-act="edelete" data-id="${e.id}">Șterge</button>
           <button class="primary" type="submit">Salvează</button></div>
@@ -1784,11 +1786,11 @@
       writeShared("ideas", f.dataset.id, null);
       celebrate("Mutat la Amintiri");
     } else if (f.dataset.form === "add-event") {
-      writeShared("events", newId(), { t, d: isoToKey(f.d.value), r: f.r.value });
+      writeShared("events", newId(), { t, d: isoToKey(f.d.value), r: f.r.value, ...(f.ny.checked ? { ny: true } : {}) });
       celebrate("Aniversare adăugată");
     } else if (f.dataset.form === "edit-event") {
       ui.editEvent = null;
-      writeShared("events", f.dataset.id, { t, d: isoToKey(f.d.value), r: f.r.value });
+      writeShared("events", f.dataset.id, { t, d: isoToKey(f.d.value), r: f.r.value, ...(f.ny.checked ? { ny: true } : {}) });
     } else if (f.dataset.form === "add-idea") {
       writeShared("ideas", newId(), { t, o: Date.now() });
     }
