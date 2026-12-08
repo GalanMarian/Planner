@@ -751,16 +751,53 @@
     statusEl.title = text;
   }
 
-  async function push(p, patch) {
-    if (!db) return;
+  // Coada de trimis: orice schimbare stă în telefon până o confirmă serverul.
+  // Dacă iOS închide aplicația înainte, se trimite la următoarea deschidere.
+  const OUTBOX = "planner2_outbox";
+  const DEL = { __del: 1 };
+  const isDel = v => v && typeof v === "object" && v.__del === 1;
+  const readOutbox = () => { try { return JSON.parse(localStorage.getItem(OUTBOX)) || []; } catch { return []; } };
+  const writeOutbox = a => { try { localStorage.setItem(OUTBOX, JSON.stringify(a)); } catch { /* */ } };
+  const toFs = o => isDel(o) ? deleteField()
+    : (o && typeof o === "object" && !Array.isArray(o)) ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, toFs(v)])) : o;
+  // aplică peste datele de pe server schimbările încă netrimise
+  function mergeIn(base, patch) {
+    const out = { ...(base || {}) };
+    Object.entries(patch).forEach(([k, v]) => {
+      if (isDel(v)) delete out[k];
+      else if (v && typeof v === "object" && !Array.isArray(v)) out[k] = mergeIn(out[k], v);
+      else out[k] = v;
+    });
+    return out;
+  }
+  const withPending = (p, data) => readOutbox().filter(x => x.p === p).reduce((d, x) => mergeIn(d, x.patch), data || {});
+
+  let flushing = false;
+  async function flush() {
+    if (!db || flushing) return;
+    flushing = true;
     try {
-      await setDoc(docRef(p), { ...patch, updatedAt: Date.now() }, { merge: true });
+      let item;
+      while ((item = readOutbox()[0])) {
+        await setDoc(docRef(item.p), { ...toFs(item.patch), updatedAt: Date.now() }, { merge: true });
+        writeOutbox(readOutbox().filter(x => x.id !== item.id));
+      }
       setStatus("Sincronizat", "online");
     } catch (err) {
       console.error(err);
       setStatus("Offline - salvat local", "error");
+    } finally {
+      flushing = false;
     }
   }
+  let outSeq = 0;
+  const TEST_MODE = new URLSearchParams(location.search).has("local");
+  function push(p, patch) {
+    if (TEST_MODE) return;
+    writeOutbox([...readOutbox(), { id: Date.now().toString(36) + "-" + (outSeq++), p, patch }]);
+    flush();
+  }
+  window.addEventListener("online", flush);
 
   function connect() {
     // ?local în URL = mod de test, fără sincronizare online
@@ -779,10 +816,12 @@
       setStatus("Eroare Firebase - salvare locală", "error");
       return;
     }
+    flush();
     PEOPLE.forEach(p => {
       onSnapshot(docRef(p), snap => {
-        state[p] = fromData(snap.data());
-        if (p === SHARED_DOC) setShared(snap.data()?.shared);
+        const data = withPending(p, snap.data());
+        state[p] = fromData(data);
+        if (p === SHARED_DOC) setShared(data.shared);
         saveLocal(p);
         render();
         setStatus("Sincronizat", "online");
@@ -959,7 +998,9 @@
   let loadedStamp = null;
   siteStamp().then(s => { loadedStamp = s; });
   document.addEventListener("visibilitychange", async () => {
-    if (document.visibilityState !== "visible" || !loadedStamp) return;
+    if (document.visibilityState !== "visible") return;
+    flush();
+    if (!loadedStamp || readOutbox().length) return;
     const s = await siteStamp();
     if (s && s !== loadedStamp) location.reload();
   });
@@ -1599,9 +1640,7 @@
     if (val) shared[kind][id] = val; else delete shared[kind][id];
     try { localStorage.setItem("planner2_shared", JSON.stringify(shared)); } catch { /* */ }
     render();
-    if (db) setDoc(docRef(SHARED_DOC), { shared: { [kind]: { [id]: val || deleteField() } } }, { merge: true })
-      .then(() => setStatus("Sincronizat", "online"))
-      .catch(err => { console.error(err); setStatus("Offline - salvat local", "error"); });
+    push(SHARED_DOC, { shared: { [kind]: { [id]: val || DEL } } });
   }
 
   function sortedDates() {
