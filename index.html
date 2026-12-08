@@ -487,6 +487,9 @@
       .ch .when { display: none; }
     }
 
+    .testnote { background: var(--alim); color: #fff; text-align: center; font-size: 13px; font-weight: 600; padding: 8px 16px; }
+    .testnote a { color: #fff; }
+
     /* ---------------- toast ---------------- */
     #toast {
       position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 50;
@@ -873,7 +876,12 @@
   function connect() {
     // ?local în URL = mod de test, fără sincronizare online
     if (!FIREBASE_CONFIG.projectId || new URLSearchParams(location.search).has("local")) {
-      setStatus("Salvare locală", "local"); return;
+      setStatus("Mod test", "error");
+      const note = document.createElement("div");
+      note.className = "testnote";
+      note.innerHTML = `Mod test: datele voastre reale nu sunt încărcate aici. <a href="${location.pathname}${location.hash}">Deschide varianta reală</a>`;
+      document.body.prepend(note);
+      return;
     }
     try {
       db = getFirestore(initializeApp(FIREBASE_CONFIG));
