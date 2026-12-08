@@ -275,7 +275,7 @@
     .cell.miss::before { content: "·"; font-size: 20px; color: color-mix(in srgb, var(--c) 60%, var(--muted)); }
     .cell.opt { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
     .cell.off { background: transparent; cursor: default; }
-    .cell.off::before { content: "–"; opacity: .35; }
+    .cell.off::before { content: "-"; opacity: .35; }
     .cell.future { opacity: .45; cursor: default; }
     @media (max-width: 600px) {
       /* pe telefon: numele obiceiului pe un rând, cele 7 zile dedesubt */
@@ -286,6 +286,7 @@
       .grid th:first-child { display: none; }
       .grid td.hname { grid-column: 1 / -1; padding: 0 0 4px; }
       .grid td.c, .grid th { display: block; padding: 0; text-align: center; }
+      .grid thead tr { padding-top: 0; }
       .grid td.score { padding: 0; text-align: right; }
       .cell { width: 100%; max-width: 38px; height: 34px; }
     }
@@ -453,6 +454,39 @@
       .dayhead h2 { font-size: 21px; }
     }
 
+    /* ---------------- mobil: acasă, biserică, legendă ---------------- */
+    .pcard .left em { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 600; width: 100%; }
+    .whos { display: flex; gap: 8px; }
+    .churchsum { font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .who {
+      width: auto; height: auto; border-radius: 999px; padding: 9px 14px; font-size: 14px; min-width: 96px;
+      border-style: solid; border-width: 1.5px;
+    }
+    .who:not(.on) { border-color: color-mix(in srgb, var(--pc) 35%, var(--line)); }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend .cell { width: 18px; height: 18px; border-radius: 6px; font-size: 10px; pointer-events: none; }
+    .legend .cell.miss::before { font-size: 14px; }
+
+    @media (max-width: 600px) {
+      .hero { padding: 20px; margin-top: 16px; }
+      .hero h1 { font-size: 34px; }
+      body.v-home .hero p { display: none; }
+      .chips { margin-top: 12px; }
+      .pcard { padding: 16px; }
+      .pcard .go { display: none; }
+      .pcard .row { gap: 12px; }
+      .pcard h3::after { content: " ›"; color: var(--pc); }
+      .svc { grid-template-columns: 1fr; gap: 8px; }
+      .whos .who { flex: 1; padding: 11px 10px; }
+      .grid thead { position: sticky; top: 112px; z-index: 5; background: var(--card); padding-bottom: 4px; }
+      body.v-home .grid thead { top: 60px; }
+      .vs .who-row { grid-template-columns: 70px 1fr 56px; }
+      .next-up { flex-wrap: wrap; }
+      .next-up .readbtn { width: 100%; text-align: center; }
+      .ch .when { display: none; }
+    }
+
     /* ---------------- toast ---------------- */
     #toast {
       position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 50;
@@ -530,10 +564,10 @@
 
   const HABITS = [
     { id: "citire",  domain: "credinta", name: "Citire Evanghelii + Fapte", icon: "📖", people: ["marian", "andreea"], days: null },
-    { id: "bis_ma",  domain: "biserica", name: "Biserică — marți",        icon: "⛪", people: ["marian", "andreea"], days: [2], church: true },
-    { id: "bis_jo",  domain: "biserica", name: "Biserică — joi",          icon: "⛪", people: ["marian", "andreea"], days: [4], church: true },
-    { id: "bis_dd",  domain: "biserica", name: "Duminică dimineața",      icon: "🌅", people: ["marian", "andreea"], days: [0], church: true },
-    { id: "bis_ds",  domain: "biserica", name: "Duminică seara",          icon: "🌙", people: ["marian", "andreea"], days: [0], church: true },
+    { id: "bis_ma",  domain: "biserica", name: "Biserică - marți",        icon: "⛪", people: ["marian", "andreea"], days: [2], church: true },
+    { id: "bis_jo",  domain: "biserica", name: "Biserică - joi",          icon: "⛪", people: ["marian", "andreea"], days: [4], church: true },
+    { id: "bis_dd",  domain: "biserica", name: "Biserică - duminică dimineața", icon: "🌅", people: ["marian", "andreea"], days: [0], church: true },
+    { id: "bis_ds",  domain: "biserica", name: "Biserică - duminică seara", icon: "🌙", people: ["marian", "andreea"], days: [0], church: true },
     { id: "miscare", domain: "miscare",  name: "30 min mișcare / plimbare", icon: "🚶", people: ["marian", "andreea"], days: null },
     { id: "sala",    domain: "miscare",  name: "Sală",                    icon: "🏋️", people: ["marian"], days: null, optional: true, target: 3 },
     { id: "nofast",  domain: "alim",     name: "Fără fast food",          icon: "🍔", people: ["marian", "andreea"], days: null },
@@ -577,7 +611,7 @@
       "Cina; Ghetsimani; lepădarea lui Petru", "Răstignirea", "Învierea; drumul spre Emaus"
     ]],
     ["Ioan", [
-      "Cuvântul S-a făcut trup", "Nunta din Cana", "Nicodim — nașterea din nou", "Femeia samariteancă",
+      "Cuvântul S-a făcut trup", "Nunta din Cana", "Nicodim - nașterea din nou", "Femeia samariteancă",
       "Vindecarea de la Betesda", "Pâinea vieții", "Râuri de apă vie", "Adevărul vă va face slobozi",
       "Orbul din naștere", "Păstorul cel bun", "Învierea lui Lazăr", "Ungerea și intrarea în Ierusalim",
       "Spălarea picioarelor", "Eu sunt calea, adevărul și viața", "Vița și mlădițele", "Lucrarea Duhului Sfânt",
@@ -601,7 +635,7 @@
     titles.forEach((title, i) => GOSPEL.push({ book, ch: i + 1, title })));
 
   /* ------------------------------------------------------------------
-     PLANUL VECHI (Noul Testament) — păstrat pentru restanțele lui Marian.
+     PLANUL VECHI (Noul Testament) - păstrat pentru restanțele lui Marian.
      Indexul rămâne identic, ca bifările vechi ("d0", "d1"...) să se potrivească.
   ------------------------------------------------------------------ */
   const NT_RAW = [
@@ -832,7 +866,7 @@
       setStatus("Sincronizat", "online");
     } catch (err) {
       console.error(err);
-      setStatus("Offline — salvat local", "error");
+      setStatus("Offline - salvat local", "error");
     }
   }
 
@@ -845,7 +879,7 @@
       db = getFirestore(initializeApp(FIREBASE_CONFIG));
     } catch (err) {
       console.error(err); db = null;
-      setStatus("Eroare Firebase — salvare locală", "error");
+      setStatus("Eroare Firebase - salvare locală", "error");
       return;
     }
     PEOPLE.forEach(p => {
@@ -856,7 +890,7 @@
         setStatus("Sincronizat", "online");
       }, err => {
         console.error(err);
-        setStatus("Offline — salvat local", "error");
+        setStatus("Offline - salvat local", "error");
       });
     });
   }
@@ -993,6 +1027,11 @@
     </div>`;
   }
 
+  const shortName = h => h.name.replace("Citire Evanghelii + Fapte", "Citire").replace("Biserică - duminică ", "Biserică duminică ").replace("Biserică - ", "Biserică ");
+  const LEGEND = `<div class="legend"><span><i class="cell done" style="--c:var(--miscare)"></i> bifat</span>
+    <span><i class="cell miss" style="--c:var(--alim)"></i> ratat</span><span><i class="cell sched" style="--c:var(--muted)"></i> de bifat</span>
+    <span><i class="cell off"></i> nu e programat</span></div>`;
+
   const daysLabel = h => !h.days ? "zilnic"
     : h.days.map(d => ["Dum", "Lun", "Mar", "Mie", "Joi", "Vin", "Sâm"][d]).join(" · ");
 
@@ -1105,7 +1144,7 @@
       if (!active.length && !extra) {
         const nx = hs.map(h => nextScheduled(h, d)).filter(Boolean)[0];
         cards.push({ rest: true, html: `<div class="restcard d-${dom.id}"><span class="dicon">${dom.icon}</span>
-          <span><b>${dom.name}</b> — liber azi${nx ? `, următoarea: ${nx}` : ""}</span></div>` });
+          <span><b>${dom.name}</b> - liber azi${nx ? `, următoarea: ${nx}` : ""}</span></div>` });
         return;
       }
 
@@ -1129,7 +1168,7 @@
           meta = `obiectiv ${h.target}×/săptămână · <b>${n}/${h.target}</b>${n >= h.target ? " 💪" : ""}`;
         }
         const bonusDay = h.anyDay && !scheduledOn(h, d);
-        if (bonusDay) meta = `zi în plus — programat ${daysLabel(h)}`;
+        if (bonusDay) meta = `zi în plus - programat ${daysLabel(h)}`;
         c += itemBtn(p, h.id, k, done, `${h.icon} ${h.name}`, meta, h.optional || bonusDay);
         if (h.id === "citire") {
           const on = readOn(p, TRACKS.ev, k);
@@ -1196,7 +1235,7 @@
       <p class="tabhint">Atinge o căsuță ca să bifezi sau să debifezi o zi.</p>
       <section class="card week">
         <div class="wk-head">
-          <div class="range">${fmtShort(days[0])} – ${fmtShort(days[6])} <span class="tag">${pct}%</span></div>
+          <div class="range">${fmtShort(days[0])} - ${fmtShort(days[6])} <span class="tag">${pct}%</span></div>
           <div class="nav2">
             <button class="iconbtn" data-act="week" data-v="${p}" data-d="-1" ${addDays(mon, -1) < START ? "disabled" : ""} aria-label="Săptămâna anterioară">‹</button>
             <button class="iconbtn" data-act="week" data-v="${p}" data-d="1" ${ui.week[p] >= 0 ? "disabled" : ""} aria-label="Săptămâna următoare">›</button>
@@ -1231,7 +1270,7 @@
       html += `<tr class="d-${dom}"><td class="hname">${h.icon} ${h.name.replace("Citire Evanghelii + Fapte", "Citire")}</td>${cells}<td class="score">${score}</td></tr>`;
     });
 
-    html += `</tbody></table></section>`;
+    html += `</tbody></table>${LEGEND}</section>`;
     return html;
   }
 
@@ -1262,6 +1301,7 @@
           <div style="flex:1"><div class="eyebrow">Urmează</div><div class="big">${t.label(nx)}</div><div class="t">${t.title(nx)}</div></div>
           ${bibleUrl(t.label(nx)) ? `<a class="readbtn" href="${bibleUrl(t.label(nx))}" target="_blank" rel="noopener">Citește ↗</a>` : ""}</div>` : ""}`;
 
+    html += `<p class="tabhint" style="margin:16px 2px 0">Atinge un capitol ca să-l bifezi (sau să-l debifezi).</p>`;
     let idx = 0;
     BOOKS.forEach(([book, titles]) => {
       const startI = idx;
@@ -1352,7 +1392,6 @@
           <h1>Marian <i>&amp;</i> Andreea</h1>
           <p>Doi oameni, un plan. Bifăm în fiecare zi ce ne-am propus și ne ținem unul pe altul în ritm.</p>
           <div class="chips">
-            <span class="chip">⛪ Biserica săpt. asta: Marian <b>${churchWeek("marian")}</b> · Andreea <b>${churchWeek("andreea")}</b></span>
             ${todayCh >= 0 ? `<span class="chip">📖 Azi după plan: <b>${TRACKS.ev.label(todayCh)}</b></span>` : ""}
           </div>
         </div>
@@ -1371,8 +1410,9 @@
           <span class="go">Deschide →</span>
         </div>
         <div class="left">
-          ${s.total && s.done === s.total ? `<span class="alldone">Totul bifat azi! ✨</span>` :
-            items.map(h => `<span class="${isDone(p, h, k) ? "ok" : ""}">${h.icon} ${h.name.replace("Citire Evanghelii + Fapte", "Citire").replace("Biserică — ", "Biserică ")}</span>`).join("")}
+          ${!s.total ? `<span class="alldone">Nimic programat azi</span>`
+            : s.done === s.total ? `<span class="alldone">Totul bifat azi! ✨</span>`
+            : `<em>Mai are de bifat:</em>` + items.filter(h => !isDone(p, h, k)).map(h => `<span>${h.icon} ${shortName(h)}</span>`).join("")}
         </div>
       </a>`;
     });
@@ -1387,10 +1427,11 @@
     }
     // pune duminica dimineața înaintea serii
     html += `
-      <div class="section-title"><h2>⛪ Biserica</h2><span class="hint">fiecare bifează pentru el · M = Marian, A = Andreea</span></div>
+      <div class="section-title"><h2>⛪ Biserica</h2><span class="hint">fiecare își bifează numele când a fost</span></div>
       <section class="card church">
         <div class="wk-head">
-          <div class="range">${fmtShort(mon)} – ${fmtShort(addDays(mon, 6))}</div>
+          <div class="range">${fmtShort(mon)} - ${fmtShort(addDays(mon, 6))}
+            ${ui.week.home === 0 ? `<div class="churchsum"><span style="color:var(--marian)">Marian ${churchWeek("marian")}</span> · <span style="color:var(--andreea)">Andreea ${churchWeek("andreea")}</span></div>` : ""}</div>
           <div class="nav2">
             <button class="iconbtn" data-act="week" data-v="home" data-d="-1" ${addDays(mon, -1) < START ? "disabled" : ""} aria-label="Săptămâna anterioară">‹</button>
             <button class="iconbtn" data-act="week" data-v="home" data-d="1" ${ui.week.home >= 0 ? "disabled" : ""} aria-label="Săptămâna următoare">›</button>
@@ -1401,12 +1442,14 @@
       const kk = dk(d);
       const m = !!state.marian.h[kk]?.[h.id], a = !!state.andreea.h[kk]?.[h.id];
       const future = d > t;
-      const label = h.id === "bis_dd" ? "Duminică dimineața" : h.id === "bis_ds" ? "Duminică seara" : WD[d.getDay()][0].toUpperCase() + WD[d.getDay()].slice(1);
+      const label = h.name;
       html += `<div class="svc">
         <div class="when">${h.icon} ${label}
-          <small>${fmtDay(d)}</small></div>
-        <button class="who ${m ? "on" : ""}" ${future ? "disabled" : `data-act="toggle" data-p="marian" data-id="${h.id}" data-k="${kk}"`} title="Marian" aria-pressed="${m}">M</button>
-        <button class="who a ${a ? "on" : ""}" ${future ? "disabled" : `data-act="toggle" data-p="andreea" data-id="${h.id}" data-k="${kk}"`} title="Andreea" aria-pressed="${a}">A</button>
+          <small>${fmtDay(d)}${future ? " · se bifează în ziua respectivă" : +d === +t ? " · azi" : ""}</small></div>
+        <div class="whos">
+          <button class="who ${m ? "on" : ""}" ${future ? "disabled" : `data-act="toggle" data-p="marian" data-id="${h.id}" data-k="${kk}"`} aria-pressed="${m}">${m ? "✓ " : ""}Marian</button>
+          <button class="who a ${a ? "on" : ""}" ${future ? "disabled" : `data-act="toggle" data-p="andreea" data-id="${h.id}" data-k="${kk}"`} aria-pressed="${a}">${a ? "✓ " : ""}Andreea</button>
+        </div>
       </div>`;
     });
     html += `</section>`;
@@ -1436,7 +1479,7 @@
       </tr></thead><tbody>`;
     shared.forEach(h => {
       PEOPLE.forEach(p => {
-        html += `<tr class="d-${h.domain}"><td class="hname">${h.icon} ${h.name} <small style="color:var(--${p})">${NAMES[p][0]}</small></td>
+        html += `<tr class="d-${h.domain}"><td class="hname">${h.icon} ${h.name} <small style="color:var(--${p})">· ${NAMES[p]}</small></td>
           ${days.map(d => {
             const kk = dk(d), sched = scheduledOn(h, d), done = isDone(p, h, kk), fut = d > t;
             const cls = fut ? "cell future" + (sched ? " sched" : " off") : done ? "cell done" : !sched ? "cell off" : +d === +t ? "cell sched" : "cell miss";
@@ -1444,9 +1487,9 @@
           }).join("")}</tr>`;
       });
     });
-    html += `</tbody></table></section>`;
+    html += `</tbody></table>${LEGEND}</section>`;
 
-    html += `<p class="verse">„Nicio pedeapsă, deocamdată, nu pare o pricină de bucurie… dar mai pe urmă aduce celor ce au trecut prin școala ei roada dătătoare de pace a neprihănirii.” — Evrei 12:11</p>`;
+    html += `<p class="verse">„Nicio pedeapsă, deocamdată, nu pare o pricină de bucurie… dar mai pe urmă aduce celor ce au trecut prin școala ei roada dătătoare de pace a neprihănirii.” - Evrei 12:11</p>`;
     return html;
   }
 
