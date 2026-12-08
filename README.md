@@ -40,8 +40,8 @@ npx wrangler secret put TEST_SECRET         # orice parolă, pentru testul manua
 npx wrangler deploy
 ```
 
-Cheia publică VAPID e în [core.js](core.js). Test manual după deploy:
-`https://planner-notify.<cont>.workers.dev/?secret=<TEST_SECRET>&mode=morning&p=marian`
+Cheia publică VAPID e în [core.js](core.js). Workerul n-are adresă publică (`workers_dev = false`); test manual de pe calculator:
+`VAPID_PRIVATE_KEY=... node notify/cli.mjs morning --send marian`
 Verificare locală a textelor, fără trimitere: `node notify/cli.mjs morning`.
 
 Obiceiurile se modifică din lista `HABITS` din [core.js](core.js)

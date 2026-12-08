@@ -2,6 +2,9 @@ name = "planner-notify"
 main = "worker.js"
 compatibility_date = "2025-06-01"
 
+# Fără adresă publică: workerul pornește doar din cron.
+workers_dev = false
+
 # Orele sunt în UTC. Workerul rulează la 05/06 și 18/19 UTC și trimite doar
 # când în România e 8:00 sau 21:00 (iarna UTC+2, vara UTC+3).
 [triggers]

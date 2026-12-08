@@ -2,7 +2,8 @@
 // Rulează din cron (vezi wrangler.toml); fusul orar e verificat în messages.js,
 // așa că merge corect și pe ora de vară, și pe ora de iarnă.
 //
-// Test manual din browser (după deploy):
+// Test manual: node notify/cli.mjs morning --send (vezi cli.mjs).
+// Dacă activezi adresa workers.dev, merge și din browser:
 //   https://<worker>.workers.dev/?secret=<TEST_SECRET>&mode=morning&p=marian
 
 import { run } from "./messages.js";
