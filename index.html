@@ -1589,14 +1589,14 @@
       </section>`;
 
     // obiceiuri comune
-    const shared = HABITS.filter(h => h.people.length === 2 && !h.church && h.id !== "citire");
+    const both = HABITS.filter(h => h.people.length === 2 && !h.church && h.id !== "citire");
     const days = [...Array(7)].map((_, i) => addDays(mondayOf(t), i));
     html += `
       <div class="section-title"><h2>Ce facem amândoi</h2><span class="hint">săptămâna asta</span></div>
       <section class="card week"><table class="grid"><thead><tr><th></th>
         ${days.map(d => `<th class="${+d === +t ? "today" : ""}">${WDS[d.getDay()]}<span>${d.getDate()}</span></th>`).join("")}
       </tr></thead><tbody>`;
-    shared.forEach(h => {
+    both.forEach(h => {
       PEOPLE.forEach(p => {
         html += `<tr class="d-${h.domain}"><td class="hname">${h.name} <small style="color:var(--${p})">· ${NAMES[p]}</small></td>
           ${days.map(d => {
