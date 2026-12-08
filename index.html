@@ -1001,6 +1001,8 @@
     if (document.visibilityState !== "visible") return;
     flush();
     if (!loadedStamp || readOutbox().length) return;
+    // nu pierdem ce era scris într-un formular
+    if ([...document.querySelectorAll("form input:not([type=checkbox]):not([type=date]), form textarea")].some(i => i.value.trim())) return;
     const s = await siteStamp();
     if (s && s !== loadedStamp) location.reload();
   });
@@ -1829,6 +1831,7 @@
     e.preventDefault();
     const t = f.t.value.trim();
     if (!t) return;
+    f.dataset.sent = "1"; // formular trimis: nu-i mai păstrăm valorile la redesenare
     if (f.dataset.form === "add-date") {
       writeShared("dates", newId(), { d: isoToKey(f.d.value), t });
       celebrate("Date adăugat");
@@ -1888,7 +1891,22 @@
     const scroll = window.scrollY;
     document.body.className = "v-" + ui.view;
     document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === ui.view));
+    // păstrăm ce era scris în formulare (și focusul) peste redesenare
+    const fieldKey = el => { const f = el.closest("form"); return (f ? f.dataset.form + ":" + (f.dataset.id || "") : "") + "|" + (el.name || el.id || el.className || el.type); };
+    const kept = [...app.querySelectorAll("input, select, textarea")]
+      .filter(el => !el.closest("form[data-sent]"))
+      .filter(el => el.type === "checkbox" ? el.checked !== el.defaultChecked : (el.tagName === "SELECT" ? [...el.options].some(o => o.selected !== o.defaultSelected) : el.value !== el.defaultValue) || el === document.activeElement)
+      .map(el => ({ key: fieldKey(el), value: el.value, checked: el.checked, focus: el === document.activeElement, sel: [el.selectionStart, el.selectionEnd] }));
     app.innerHTML = ui.view === "home" ? homeView() : ui.view === "date" ? datesView() : personView(ui.view);
+    if (kept.length) {
+      const now = [...app.querySelectorAll("input, select, textarea")];
+      kept.forEach(k => {
+        const el = now.find(e => fieldKey(e) === k.key);
+        if (!el) return;
+        if (el.type === "checkbox") el.checked = k.checked; else el.value = k.value;
+        if (k.focus) { el.focus({ preventScroll: true }); try { el.setSelectionRange(...k.sel); } catch { /* */ } }
+      });
+    }
     if (ui.view === "date") filterDates();
     window.scrollTo(0, scroll);
   }
