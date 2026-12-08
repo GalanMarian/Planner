@@ -18,7 +18,33 @@ trei taburi: **Ziua** (bifezi pe zile, cu bandă de calendar), **Săptămâna**
 | 🥗 Alimentație | Fără cafeină (bifat seara), fără ciocolată | Andreea | zilnic |
 | 🎻 Vioară | Repetat vioara (în alte zile se poate bifa ca bonus) | Andreea | joi-duminică |
 
-Obiceiurile se modifică din lista `HABITS` din [index.html](index.html)
+## Notificări (8:00 și 21:00)
+
+- **8:00** - ce ai de citit azi, dacă e biserică, dacă e zi de vioară (Andreea).
+- **21:00** - ce n-ai bifat încă (sau „Totul bifat azi!”).
+
+**Pe iPhone (iOS 16.4+):** Safari → Share → „Adaugă pe ecranul principal”,
+deschide **Planner** de pe ecran, intră pe pagina ta și apasă 🔕 → „Activează
+notificările”. Fiecare își activează notificările pe telefonul lui.
+
+**Cine le trimite:** un Cloudflare Worker gratuit ([notify/](notify/)) cu cron.
+Citește progresul din Firestore și trimite Web Push direct (fără biblioteci,
+doar WebCrypto). Telefoanele abonate stau în `planner/<persoana>.push`.
+
+Configurare (o singură dată, din folderul `notify/`):
+
+```bash
+npx wrangler login
+npx wrangler secret put VAPID_PRIVATE_KEY   # cheia privată VAPID (nu intră în repo)
+npx wrangler secret put TEST_SECRET         # orice parolă, pentru testul manual
+npx wrangler deploy
+```
+
+Cheia publică VAPID e în [core.js](core.js). Test manual după deploy:
+`https://planner-notify.<cont>.workers.dev/?secret=<TEST_SECRET>&mode=morning&p=marian`
+Verificare locală a textelor, fără trimitere: `node notify/cli.mjs morning`.
+
+Obiceiurile se modifică din lista `HABITS` din [core.js](core.js)
 (`people`, `days`: 0 = duminică … 6 = sâmbătă, `optional`/`target`).
 
 Progresul se salvează în **Firebase Firestore** și se sincronizează în timp
