@@ -13,7 +13,7 @@ trei taburi: **Ziua** (bifezi pe zile, cu bandă de calendar), **Săptămâna**
 | 📖 Cuvântul | Restanțele din planul vechi (Noul Testament) | Marian | bonus |
 | ⛪ Biserică | Marți, joi, duminică dimineața, duminică seara (fiecare bifează pentru el) | amândoi | - |
 | 🏃 Mișcare | 30 min mișcare / plimbare | amândoi | zilnic |
-| 🏃 Mișcare | Sală (obiectiv 3×/săptămână) | Marian | bonus |
+| 🏃 Mișcare | Sală (bifezi când mergi, de obicei luni - vineri) | Marian | bonus |
 | 🥗 Alimentație | Fără fast food | amândoi | zilnic |
 | 🥗 Alimentație | Fără cafeină (bifat seara), fără ciocolată | Andreea | zilnic |
 | 🎻 Vioară | Repetat vioara (în alte zile se poate bifa ca bonus) | Andreea | joi-duminică |

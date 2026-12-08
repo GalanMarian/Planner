@@ -569,7 +569,7 @@
     { id: "bis_dd",  domain: "biserica", name: "Biserică - duminică dimineața", icon: "🌅", people: ["marian", "andreea"], days: [0], church: true },
     { id: "bis_ds",  domain: "biserica", name: "Biserică - duminică seara", icon: "🌙", people: ["marian", "andreea"], days: [0], church: true },
     { id: "miscare", domain: "miscare",  name: "30 min mișcare / plimbare", icon: "🚶", people: ["marian", "andreea"], days: null },
-    { id: "sala",    domain: "miscare",  name: "Sală",                    icon: "🏋️", people: ["marian"], days: null, optional: true, target: 3 },
+    { id: "sala",    domain: "miscare",  name: "Sală",                    icon: "🏋️", people: ["marian"], days: null, optional: true, meta: "bifezi când mergi · de obicei luni - vineri" },
     { id: "nofast",  domain: "alim",     name: "Fără fast food",          icon: "🍔", people: ["marian", "andreea"], days: null },
     { id: "nocafe",  domain: "alim",     name: "Fără cafeină",            icon: "☕", people: ["andreea"], days: null, meta: "bifează seara, la final de zi" },
     { id: "nochoc",  domain: "alim",     name: "Fără ciocolată",          icon: "🍫", people: ["andreea"], days: null },
@@ -1163,9 +1163,9 @@
           const i = on.length ? on[on.length - 1] : nextUnread(p, TRACKS.ev);
           meta = i >= 0 ? `<b>${TRACKS.ev.label(i)}</b> · ${TRACKS.ev.title(i)}` : "Plan terminat! 🎉";
         }
-        if (h.target) {
+        if (h.optional) {
           const n = weekCount(p, h.id, mondayOf(d));
-          meta = `obiectiv ${h.target}×/săptămână · <b>${n}/${h.target}</b>${n >= h.target ? " 💪" : ""}`;
+          if (n) meta += ` · săptămâna asta: <b>${n}×</b>`;
         }
         const bonusDay = h.anyDay && !scheduledOn(h, d);
         if (bonusDay) meta = `zi în plus - programat ${daysLabel(h)}`;
@@ -1266,7 +1266,7 @@
         return `<td class="c d-${dom}"><button class="${cls}" ${clickable ? `data-act="toggle" data-p="${p}" data-id="${h.id}" data-k="${k}"` : "disabled"}
           aria-label="${h.name} ${fmtDay(d)}"></button></td>`;
       }).join("");
-      const score = h.target ? `${doneW}/${h.target}` : `${doneW}/${schedW}`;
+      const score = h.optional ? `${doneW}×` : `${doneW}/${schedW}`;
       html += `<tr class="d-${dom}"><td class="hname">${h.icon} ${h.name.replace("Citire Evanghelii + Fapte", "Citire")}</td>${cells}<td class="score">${score}</td></tr>`;
     });
 
