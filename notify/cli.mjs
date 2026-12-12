@@ -1,6 +1,7 @@
 // Verificare locală a mesajelor:
 //   node notify/cli.mjs morning            doar afișează (nu trimite)
 //   node notify/cli.mjs evening
+//   node notify/cli.mjs activity           ce i s-ar trimite celuilalt acum
 //   VAPID_PRIVATE_KEY=... node notify/cli.mjs morning --send [marian|andreea]
 //                                          trimite acum (test), fără să marcheze ziua
 import { run } from "./messages.js";

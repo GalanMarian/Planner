@@ -5,7 +5,7 @@ compatibility_date = "2025-06-01"
 # Fără adresă publică: workerul pornește doar din cron.
 workers_dev = false
 
-# Orele sunt în UTC. Workerul rulează la 05/06 și 18/19 UTC și trimite doar
-# când în România e 8:00 sau 21:00 (iarna UTC+2, vara UTC+3).
+# Rulează din 5 în 5 minute: anunță ce a bifat / adăugat celălalt, iar
+# la 8:00 și 21:00 ora României trimite rezumatul zilei (o dată pe zi, vezi sent.*).
 [triggers]
-crons = ["0 5,6,18,19 * * *"]
+crons = ["*/5 * * * *"]

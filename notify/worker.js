@@ -1,6 +1,6 @@
-// Cloudflare Worker: trimite notificările la 8:00 și 21:00 (ora României).
-// Rulează din cron (vezi wrangler.toml); fusul orar e verificat în messages.js,
-// așa că merge corect și pe ora de vară, și pe ora de iarnă.
+// Cloudflare Worker, pornit din cron la fiecare 5 minute (vezi wrangler.toml):
+// - la 8:00 și 21:00 ora României: rezumatul zilei (fusul orar e verificat în messages.js)
+// - oricând între 7 și 23: îi spune celuilalt ce ai bifat sau ai adăugat
 //
 // Test manual: node notify/cli.mjs morning --send (vezi cli.mjs).
 // Dacă activezi adresa workers.dev, merge și din browser:

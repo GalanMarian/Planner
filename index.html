@@ -647,6 +647,37 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
+    /* ---------------- iPhone (Safari): butoane și câmpuri centrate ---------------- */
+    button { -webkit-appearance: none; appearance: none; margin: 0; line-height: 1.2; text-align: center;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .primary, .ghost, .todaybtn, .readbtn, .who, .x, .bell, .iconbtn, .tabs button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-align: center;
+    }
+    .tabs button { display: flex; }
+    .badge { margin-left: 0; vertical-align: 0; line-height: 1.35; }
+    .x { width: 36px; height: 36px; padding: 0; flex: none; }
+    .x .ic { width: 18px; height: 18px; }
+    /* bifa desenată, nu caracter: stă exact în mijloc pe orice telefon */
+    .item.done .tick::before, .cell.done::before {
+      content: ""; width: 11px; height: 6px; border-left: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+      transform: translateY(-1.5px) rotate(-45deg);
+    }
+    .cell.done::before { width: 10px; height: 5px; }
+    .legend .cell.done::before { width: 7px; height: 3.5px; border-width: 2px; }
+    /* câmpurile de dată și listele pe iPhone: aceeași înălțime și text la stânga */
+    .addform input:not([type=checkbox]), .dedit input:not([type=checkbox]), .search input,
+    .addform select, .dedit select {
+      -webkit-appearance: none; appearance: none; min-height: 46px; line-height: 1.25; margin: 0;
+    }
+    input[type=date] { display: block; text-align: left; }
+    input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+    input[type=date]::-webkit-calendar-picker-indicator { opacity: .6; }
+    .addform select, .dedit select {
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+    }
+    .frow > .primary, .frow > .ghost { min-height: 46px; }
   </style>
 </head>
 
@@ -944,6 +975,7 @@
      ICONIȚE (linie simplă, moștenesc culoarea textului)
   ================================================================== */
   const ICONS = {
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
     book: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M8 7h7M8 11h5"/>',
     church: '<path d="M12 2v5M10 4h4"/><path d="M5 21V12l7-5 7 5v9"/><path d="M10 21v-4a2 2 0 0 1 4 0v4M3 21h18"/>',
     walk: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
@@ -1089,7 +1121,7 @@
     else if (s === "unsupported") body = `<p>Browserul ăsta nu poate primi notificări. Pe iPhone ai nevoie de iOS 16.4 sau mai nou.</p>`;
     else if (s === "denied") body = `<p>Notificările sunt blocate. Le pornești din <b>Setări → Notificări → Planner</b>, apoi revii aici.</p>`;
     else if (s === "on") body = `
-      <p><b>Active pe acest telefon.</b><br>La 8:00: ce ai de citit, biserică${habitsFor(p).some(h => h.id === "vioara") ? ", vioară" : ""}. La 21:00: ce n-ai bifat încă.</p>
+      <p><b>Active pe acest telefon.</b><br>La 8:00: ce ai de citit, biserică${habitsFor(p).some(h => h.id === "vioara") ? ", vioară" : ""}. La 21:00: ce n-ai bifat încă. Și când ${NAMES[PEOPLE.find(x => x !== p)]} bifează sau adaugă ceva.</p>
       <div class="btnrow"><button class="todaybtn" data-act="push-test" data-p="${p}">Arată un exemplu</button>
       <button class="ghost" data-act="push-off" data-p="${p}">Oprește</button></div>`;
     else if (s === "other") body = `
@@ -1097,9 +1129,10 @@
       <div class="btnrow"><button class="todaybtn" data-act="push-on" data-p="${p}">Mută-le pe ${NAMES[p]}</button></div>`;
     else body = `
       <p>La <b>8:00</b> primești ce ai de citit, dacă e biserică${habitsFor(p).some(h => h.id === "vioara") ? " și dacă e zi de vioară" : ""}.<br>
-      La <b>21:00</b> primești ce n-ai bifat încă.</p>
+      La <b>21:00</b> primești ce n-ai bifat încă.<br>
+      Afli și când ${NAMES[PEOPLE.find(x => x !== p)]} bifează sau adaugă ceva.</p>
       <div class="btnrow"><button class="todaybtn big" data-act="push-on" data-p="${p}" ${pushBusy ? "disabled" : ""}>${pushBusy ? "Se activează…" : "Activează notificările"}</button></div>`;
-    return `<section class="card bellpanel"><header><b>Notificări</b><button class="x" data-act="bell" aria-label="Închide">×</button></header>${body}</section>`;
+    return `<section class="card bellpanel"><header><b>Notificări</b><button class="x" data-act="bell" aria-label="Închide">${icon("x", 18)}</button></header>${body}</section>`;
   }
 
   /* ==================================================================
@@ -1227,7 +1260,7 @@
     const ps = pushState(p);
     const promo = !ui.bell && !ui.promoHidden && (ps === "off" || ps === "need-install")
       ? `<div class="promo">${icon("bell", 22)}<div><b>Notificări</b> la 8:00 cu ce ai de făcut azi și la 21:00 cu ce n-ai bifat.</div>
-          <button class="todaybtn" data-act="bell">Activează</button><button class="x" data-act="promohide" aria-label="Ascunde">×</button></div>` : "";
+          <button class="todaybtn" data-act="bell">Activează</button><button class="x" data-act="promohide" aria-label="Ascunde">${icon("x", 18)}</button></div>` : "";
     let html = promo + weekStrip(p) + `
       <div class="dayhead">
         <div>
@@ -1639,6 +1672,8 @@
   const keyToIso = k => `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)}`;
 
   function writeShared(kind, id, val) {
+    // cine a adăugat (telefonul cu notificările activate), ca să-i spunem celuilalt
+    if (val && getOwner() && !val.by) val = { ...val, by: getOwner() };
     if (val) shared[kind][id] = val; else delete shared[kind][id];
     try { localStorage.setItem("planner2_shared", JSON.stringify(shared)); } catch { /* */ }
     render();
@@ -1802,7 +1837,7 @@
         html += `<div class="idea">
           <span class="itext">${esc(x.t)}</span>
           <button class="done-btn" data-act="idone" data-id="${x.id}">Am făcut-o</button>
-          <button class="x" data-act="idelete" data-id="${x.id}" aria-label="Șterge ideea">×</button>
+          <button class="x" data-act="idelete" data-id="${x.id}" aria-label="Șterge ideea">${icon("x", 18)}</button>
         </div>`;
       });
       if (!ideas.length) html += `<p class="empty">Nicio idee salvată.</p>`;
